@@ -2,6 +2,7 @@ import argparse
 import json
 import logging
 import os
+import platform
 import re
 from dataclasses import dataclass
 from io import BytesIO
@@ -39,6 +40,7 @@ class BundleExportConfig:
     verification_dir: Path
     bundle_id: str
     fold: str
+    device: str = "mps"
 
     @classmethod
     def load(cls, path: Path) -> "BundleExportConfig":
@@ -51,9 +53,12 @@ class BundleExportConfig:
         settings = yaml.safe_load(path.read_text())
         required = {"audit_config", "source_repository", "output_dir", "verification_dir",
                     "bundle_id", "fold"}
-        if (not isinstance(settings, dict) or set(settings) != required
+        if (not isinstance(settings, dict) or set(settings) not in (required, required | {"device"})
                 or any(type(value) is not str or not value for value in settings.values())):
             raise ValueError("Export config must contain exactly the supported string settings")
+        device = settings.get("device", "mps")
+        if device not in ("cpu", "mps"):
+            raise ValueError("Bundle export device must be cpu or mps")
         if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", settings["bundle_id"]) is None:
             raise ValueError("Export requires a version-one bundle identifier")
         if re.fullmatch(r"fold-0[1-5]", settings["fold"]) is None:
@@ -61,7 +66,7 @@ class BundleExportConfig:
         paths = {name: (path.parent / settings[name]).resolve() for name in (
             "audit_config", "source_repository", "output_dir", "verification_dir",
         )}
-        return cls(**paths, bundle_id=settings["bundle_id"], fold=settings["fold"])
+        return cls(**paths, bundle_id=settings["bundle_id"], fold=settings["fold"], device=device)
 
 
 class EvaluationBundleExporter:
@@ -98,11 +103,11 @@ class EvaluationBundleExporter:
         return {"runtime": identity, "source": self.source.snapshot(),
                 "bundle_id": self.settings.bundle_id, "fold": self.settings.fold,
                 "output_dir": str(self.output_dir),
-                "verification_path": str(self.verification_path)}
+                "verification_path": str(self.verification_path), "device": self.settings.device}
 
 
     def validate_start(self) -> dict[str, Any]:
-        """Reject reused destinations and unavailable MPS before creating any output."""
+        """Reject reused destinations and an unavailable explicit backend before creating output."""
         if self.output_dir.exists() or self.output_dir.is_symlink():
             raise FileExistsError(
                 "Bundle identifier exists; preserve it and select a new identifier",
@@ -110,7 +115,7 @@ class EvaluationBundleExporter:
         if self.verification_path.exists() or self.verification_path.is_symlink():
             raise FileExistsError("Bundle verification evidence already exists; preserve it")
         plan = self.plan()
-        StreamingEpochPredictor._resolve_device("mps")
+        StreamingEpochPredictor._resolve_device(self.settings.device)
         return plan
 
 
@@ -122,7 +127,8 @@ class EvaluationBundleExporter:
         metrics = self.source.metrics(plan["source"])
         if (manifest["provenance"]["training_seed"] != metrics["config"]["seed"]
                 or manifest["bundle_id"] != self.settings.bundle_id
-                or manifest["runtime"] != (plan["runtime"] | {"validated_device": "mps"})
+                or manifest["runtime"]
+                != (plan["runtime"] | {"validated_device": self.settings.device})
                 or manifest["provenance"]["fold_id"] != self.settings.fold
                 or manifest["provenance"]["source_checkpoint_sha256"]
                 != plan["source"]["plan"]["sources"][self.settings.fold]["model_checkpoint.pt"]
@@ -131,6 +137,13 @@ class EvaluationBundleExporter:
                 or manifest["provenance"]["grouped_manifest_sha256"]
                 != plan["source"]["plan"]["reference_manifest_sha256"]):
             raise ValueError("Cached bundle differs from the active export configuration or source")
+        if self.settings.device == "cpu":
+            expected = plan["source"]["plan"]["sources"][self.settings.fold][
+                "validation_predictions.csv"
+            ]
+            if (manifest["schema_version"] != "1.1.0"
+                    or manifest["backend_validation"]["source_predictions_sha256"] != expected):
+                raise ValueError("Cached CPU evidence differs from the registered predictions")
         return bundle
 
 
@@ -138,22 +151,15 @@ class EvaluationBundleExporter:
         """Sanitize, verify, and publish a fresh bundle without changing the source checkpoint."""
         plan = self.validate_start()
         checkpoint, metrics = self.source.checkpoint(plan["source"])
-        payload = GitBundleDocumentation(
-            self.settings.source_repository, plan["runtime"]["source_revision"],
-        ).payload()
-        manifest = self._manifest(plan, checkpoint, metrics)
-        validate_schema(manifest, "manifest")
-        validate_checkpoint(checkpoint, manifest)
-        payload["checkpoint.pt"] = self._checkpoint_bytes(checkpoint)
-        for name, record in manifest["files"].items():
-            record["sha256"] = sha256_bytes(payload[record["path"]])
-        validate_schema(manifest, "manifest")
+        manifest, payload = self._candidate_payload(plan, checkpoint, metrics)
         self.settings.output_dir.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(prefix=".bundle-stage-", dir=self.settings.output_dir) as temporary:
             staging = Path(temporary)
             self._write_staging(staging, payload, manifest)
             bundle = EvaluationBundle(staging)
             parity = EvaluationBundleParity(self.source.fold_dir, bundle).build()
+            if self.settings.device == "cpu":
+                self._validate_cpu_recheck(manifest, parity)
             if parity.get("status") != "passed":
                 raise ValueError("Bundle publication requires successful full-fold parity")
             if self.plan() != plan:
@@ -162,6 +168,78 @@ class EvaluationBundleExporter:
             self._publish_with_evidence(staging, evidence)
         LOGGER.info("Published evaluation bundle: %s", self.output_dir)
         return self.output_dir
+
+
+    def _candidate_payload(
+        self, plan: dict[str, Any], checkpoint: dict[str, Any], metrics: dict[str, Any],
+    ) -> tuple[dict[str, Any], dict[str, bytes]]:
+        """Validate retained state and attach measured CPU evidence before publication.
+
+        Args:
+            plan (dict[str, Any]): Verified source and runtime snapshot.
+            checkpoint (dict[str, Any]): Unchanged inference-only weights and fitted transforms.
+            metrics (dict[str, Any]): Registered source-fold metadata.
+        """
+        payload = GitBundleDocumentation(
+            self.settings.source_repository, plan["runtime"]["source_revision"],
+        ).payload()
+        manifest = self._manifest(plan, checkpoint, metrics)
+        validate_schema(manifest, "manifest")
+        validate_checkpoint(checkpoint, manifest)
+        payload["checkpoint.pt"] = self._checkpoint_bytes(checkpoint)
+        for record in manifest["files"].values():
+            record["sha256"] = sha256_bytes(payload[record["path"]])
+        if self.settings.device == "cpu":
+            digest = manifest["files"]["checkpoint"]["sha256"]
+            parity = EvaluationBundleParity.validate_checkpoint(
+                self.source.fold_dir, checkpoint, digest,
+            )
+            expected = plan["source"]["plan"]["sources"][self.settings.fold][
+                "validation_predictions.csv"
+            ]
+            if parity.get("status") != "passed" or parity["source_predictions_sha256"] != expected:
+                raise ValueError("CPU parity did not verify the registered MPS predictions")
+            manifest["schema_version"] = "1.1.0"
+            manifest["runtime"]["validated_device"] = "cpu"
+            manifest["backend_validation"] = self._cpu_evidence(parity, digest)
+        validate_schema(manifest, "manifest")
+        return manifest, payload
+
+
+    @staticmethod
+    def _cpu_evidence(parity: dict[str, Any], digest: str) -> dict[str, Any]:
+        """Retain measured backend parity and its exact checkpoint and reference identities.
+
+        Args:
+            parity (dict[str, Any]): Passed full-fold CPU comparison with saved MPS outputs.
+            digest (str): Serialized immutable candidate checkpoint digest.
+        """
+        fields = (
+            "validation_epochs", "maximum_probability_difference", "prediction_disagreements",
+            "history_lengths_match", "reset_reasons_match", "weights_unchanged",
+            "gradients_created", "training_performed", "test_observations_read",
+            "source_predictions_sha256", "reference_rows_sha256",
+        )
+        return {**{name: parity[name] for name in fields}, "reference_device": "mps",
+                "candidate_device": "cpu", "absolute_tolerance": 2e-6,
+                "checkpoint_sha256": digest, "platform": {
+                    "system": platform.system(), "machine": platform.machine(),
+                    "python": platform.python_version(), "torch": str(torch.__version__),
+                }}
+
+
+    @staticmethod
+    def _validate_cpu_recheck(manifest: dict[str, Any], parity: dict[str, Any]) -> None:
+        """Require the packaged CPU replay to reproduce its pre-publication evidence.
+
+        Args:
+            manifest (dict[str, Any]): CPU candidate with measured backend validation.
+            parity (dict[str, Any]): Replay through the restored packaged model.
+        """
+        for name, expected in manifest["backend_validation"].items():
+            if name not in {"reference_device", "candidate_device", "absolute_tolerance",
+                            "checkpoint_sha256", "platform"} and parity.get(name) != expected:
+                raise ValueError(f"Packaged CPU parity changed at {name}")
 
 
     def _manifest(

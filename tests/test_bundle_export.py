@@ -515,7 +515,9 @@ def test_replay_requires_finite_matching_probabilities(
     audit = Mock()
     audit._load.return_value = (None, None, pd.DataFrame([epoch]))
     monkeypatch.setattr(bundle_parity, "CheckpointReplayAudit", Mock(return_value=audit))
-    replay = EvaluationBundleParity(tmp_path, Mock())
+    replay = EvaluationBundleParity(
+        tmp_path, Mock(manifest={"runtime": {"validated_device": "mps"}}),
+    )
     monkeypatch.setattr(replay, "_predict", Mock(return_value=[{
         "probabilities": [0.4, 0.2, 0.2, 0.2], "history_epochs": 1,
     }]))

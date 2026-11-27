@@ -17,6 +17,7 @@ from zipfile import BadZipFile, ZipFile
 LOGGER = logging.getLogger(__name__)
 _REQUIRED_SCHEMAS = (
     "bundle_schemas/v1/manifest.schema.json",
+    "bundle_schemas/v1_1/manifest.schema.json",
     "bundle_schemas/v1/epoch-request.schema.json",
     "bundle_schemas/v1/epoch-response.schema.json",
     "session_schemas/v1/event.schema.json",

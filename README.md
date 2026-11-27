@@ -494,3 +494,9 @@ No datasets, training, or GPU inference are part of this work. Keep the final te
 
 Use the [service testing procedure](docs/service-testing.md) before submitting HTTP events.
 The default process is live without a model and intentionally returns readiness 503.
+
+Prepared: [CPU bundle validation and Docker inference](docs/cpu-bundle-validation.md).
+The frozen CPU export compares full development-fold probabilities, classes, histories, and resets with saved MPS outputs.
+A separate CPU manifest records measured parity and binds a label-free replay for Linux container checks.
+MPS alternatives are documented in the [container research](docs/research/docker-mps-2026-11-27.md).
+Keep the model fixed, the final test untouched, and training and GPU execution disabled.

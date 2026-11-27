@@ -24,6 +24,7 @@ WheelPackageCheck = module.WheelPackageCheck
 REVISION = "a" * 40
 SCHEMAS = (
     "bundle_schemas/v1/manifest.schema.json",
+    "bundle_schemas/v1_1/manifest.schema.json",
     "bundle_schemas/v1/epoch-request.schema.json",
     "bundle_schemas/v1/epoch-response.schema.json",
     "session_schemas/v1/event.schema.json",
@@ -88,7 +89,7 @@ def test_wheel_check_accepts_complete_identity_and_resources(tmp_path: Path) -> 
     """
     wheel, project = make_wheel(tmp_path)
     report = WheelPackageCheck(wheel, REVISION, project).run()
-    assert report["status"] == "passed" and report["packaged_schemas"] == 5
+    assert report["status"] == "passed" and report["packaged_schemas"] == 6
     assert report["dataset_payloads"] is False and report["model_payloads"] is False
 
 
@@ -174,6 +175,9 @@ def test_workflow_uses_one_bounded_cpu_job_and_explicit_synthetic_tests() -> Non
     selected = {part for part in tests.split() if part.startswith("tests/")}
     assert selected == {
         "tests/test_bundle_loader.py", "tests/test_bundle_runtime.py",
+        "tests/test_bundle_export.py", "tests/test_cpu_bundle_contract.py",
+        "tests/test_cpu_bundle_parity.py", "tests/test_cpu_bundle_export.py",
+        "tests/test_cpu_replay_probe.py", "tests/test_cpu_bundle_deployment.py",
         "tests/test_session_protocol.py", "tests/test_raw_session_runner.py",
         "tests/test_raw_session_cli.py", "tests/test_http_service.py",
         "tests/test_service_sessions.py", "tests/test_ci_contract.py",
