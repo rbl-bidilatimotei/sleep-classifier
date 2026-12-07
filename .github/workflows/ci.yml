@@ -58,6 +58,7 @@ jobs:
             tests/test_cpu_bundle_export.py \
             tests/test_cpu_bundle_deployment.py \
             tests/test_cpu_replay_probe.py \
+            tests/test_cpu_bundle_notebook.py \
             tests/test_bundle_runtime.py \
             tests/test_session_protocol.py \
             tests/test_raw_session_runner.py \

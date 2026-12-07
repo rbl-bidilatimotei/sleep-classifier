@@ -1,5 +1,8 @@
 # Versioned inference-bundle contract
 
+The original MPS contract below remains version 1.0. The [CPU extension](cpu-bundle-validation.md) uses manifest version 1.1.
+Its feature and epoch request/response contracts remain version 1.0.
+
 Status: reviewed contract 1.0.0, 2026-11-23. Exporter and loader implementation follows on 2026-11-24.
 See the [operating guide](evaluation-bundles.md) for publication and self-contained loading. No service is added.
 Read the [model card](model-card.md) for measured performance and limitations.

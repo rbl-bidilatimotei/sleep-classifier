@@ -178,6 +178,7 @@ def test_workflow_uses_one_bounded_cpu_job_and_explicit_synthetic_tests() -> Non
         "tests/test_bundle_export.py", "tests/test_cpu_bundle_contract.py",
         "tests/test_cpu_bundle_parity.py", "tests/test_cpu_bundle_export.py",
         "tests/test_cpu_replay_probe.py", "tests/test_cpu_bundle_deployment.py",
+        "tests/test_cpu_bundle_notebook.py",
         "tests/test_session_protocol.py", "tests/test_raw_session_runner.py",
         "tests/test_raw_session_cli.py", "tests/test_http_service.py",
         "tests/test_service_sessions.py", "tests/test_ci_contract.py",

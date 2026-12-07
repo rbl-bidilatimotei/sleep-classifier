@@ -1,6 +1,6 @@
 # Docker, Apple Silicon, and MPS inference
 
-Research date: 2026-11-27. Scope: the fixed PyTorch sleep classifier on an M4 Pro Mac and a Linux CPU container.
+Research date: 2026-11-27; source refresh: 2026-12-07. Scope: the fixed PyTorch sleep classifier on an M4 Pro Mac and a Linux CPU container.
 This review used official documentation and project source code. It installed no runtimes and ran no GPU operations or model inference.
 
 ## Finding
@@ -159,3 +159,18 @@ No GPU, training, final-test observation, or model benchmark was used.
 
 Recommended order: complete fixed-model CPU validation for portable Docker serving; retain native MPS; then consider an explicit host-service or Lighter parity experiment.
 The latter requires separate authorization for GPU execution. The current no-GPU instruction permits research and test preparation, not a claimed MPS result.
+
+
+## Source refresh: 2026-12-07
+
+The latest published Lighter release remains v0.13.11, published on 2026-11-19, according to the GitHub release API.
+The version-specific source review above remains the release baseline; it is not a claim about every later development commit.
+[Latest release metadata](https://api.github.com/repos/fieldwork-ai/lighter/releases/latest) · [Reviewed release](https://github.com/fieldwork-ai/lighter/releases/tag/v0.13.11)
+
+Docker's current GPU page still distinguishes Windows/WSL2 `--gpus` passthrough from other GPU-accelerated inference products.
+Its Model Runner overview still documents Apple Silicon support and model-specific engines, rather than a general custom-checkpoint loader.
+[GPU scope](https://docs.docker.com/desktop/features/gpu/) · [Model Runner scope](https://docs.docker.com/ai/model-runner/)
+
+No GPU runtime was installed or tested during this refresh. The project-specific MPS bridge remains an unexecuted compatibility experiment.
+The separate CPU validation now passes in native CPU, isolated Linux replay, and Docker FastAPI prediction checks.
+See [the measured CPU evidence](../experiments/cpu-bundle-validation-2026-11-27/README.md).

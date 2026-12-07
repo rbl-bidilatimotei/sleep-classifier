@@ -96,7 +96,7 @@ These checks exercise the CPU-only engineering scope. They do not train or asses
 ## 6. Optional: serve the fixed research model on the Mac
 
 This procedure uses MPS inference and existing development artifacts. It performs no training and reads no final-test observations.
-Skip this section when keeping the no-GPU constraint. Linux CPU serving still needs a separately validated bundle profile.
+Skip this section when keeping the no-GPU constraint. Use the [CPU bundle workflow](cpu-bundle-validation.md) for Linux serving; this section describes native MPS.
 The default service and synthetic tests above remain usable without a real model.
 
 ### Export a fresh bundle at the current committed revision
@@ -185,3 +185,5 @@ Follow the build commands in the [container guide](local-service-and-ci.md#build
 The default container has no bundle. Expect the same health 200 and readiness 503 as section 3.
 The MPS evaluation bundle cannot become a Linux CPU bundle through a mount or configuration change.
 This test checks packaging and HTTP availability only.
+
+For actual model predictions without GPU use, follow the [validated CPU Docker procedure](cpu-bundle-validation.md#serve-predictions).

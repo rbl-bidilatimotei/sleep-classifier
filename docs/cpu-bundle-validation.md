@@ -131,3 +131,5 @@ A container can call a native MPS worker over HTTP. That is a separate deploymen
 Lighter implements a PyTorch operator bridge to host MPS, but its reviewed version and model coverage need project-specific validation.
 Docker Model Runner supports Mac Metal for supported model families; it is not a direct loader for our checkpoint.
 No GPU path was executed, installed, or certified in this milestone.
+
+The [measured preflight](experiments/cpu-bundle-validation-2026-11-27/README.md) passes all 4,587 epochs and Docker HTTP predictions.

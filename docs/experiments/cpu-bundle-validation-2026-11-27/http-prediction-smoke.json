@@ -1,0 +1,25 @@
+{
+  "status": "passed",
+  "input_events": 76,
+  "response_records": 5,
+  "readiness": {
+    "ready": true,
+    "reason": null
+  },
+  "predicted_epochs": 2,
+  "skipped_epochs": 1,
+  "maximum_probability_difference_vs_native_cpu": 1.043081283569336e-07,
+  "non_probability_fields_match": true,
+  "session_integrity": {
+    "state_sha256": "97e3a12dc04ea5490e3f2b6aca243e2be8c809ebd0af6988d267f24108acee9d",
+    "evaluation_mode": true,
+    "gradients_created": false,
+    "weights_unchanged": true
+  },
+  "runtime_revision": "7bf16a08221f4f16d084926c3b345409090b37b1",
+  "platform": "linux/arm64",
+  "image_id": "sha256:0073f140c18cf26cecccba0ba24f8ae3cd3824d431f524c43670a8690a39d3f7",
+  "training_performed": false,
+  "test_observations_read": false,
+  "gpu_used": false
+}

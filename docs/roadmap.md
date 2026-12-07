@@ -275,3 +275,8 @@ The frozen CPU export compares full development-fold probabilities, classes, his
 A separate CPU manifest records measured parity and binds a label-free replay for Linux container checks.
 MPS alternatives are documented in the [container research](research/docker-mps-2026-11-27.md).
 Keep the model fixed, the final test untouched, and training and GPU execution disabled.
+
+Verified: [frozen CPU and Docker inference](experiments/cpu-bundle-validation-2026-11-27/README.md).
+Both native and Linux CPU preserve all 4,587 recorded MPS class decisions within the 2e-6 probability tolerance.
+Docker FastAPI reports ready and completes the synthetic raw-event session with two predictions and one coverage skip.
+No training, GPU execution, or final-test observation reads occurred.
