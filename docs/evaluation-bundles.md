@@ -157,3 +157,6 @@ uv run --locked --inexact --group gru python scripts/verify_bundle_wheel.py \
 Preserve the wheel and bundle together before building a runtime for another revision.
 Use approved locally built wheels; the verifier executes the supplied runtime code.
 The verifier checks the current matching runtime as its reference and refuses to overwrite its output report.
+
+The [CPU validation extension](cpu-bundle-validation.md) adds manifest version 1.1 with explicit CPU evidence.
+The version-1.0 MPS export and feature contract remain unchanged.

@@ -21,7 +21,7 @@ The automatic job checks:
 - Ruff across the repository
 - An explicit list of synthetic bundle, protocol, runner, HTTP, session, and package tests
 - A wheel built from the exact checkout revision
-- Embedded runtime identity, five schemas, package metadata, and every wheel RECORD hash
+- Embedded runtime identity, versioned schemas, package metadata, and every wheel RECORD hash
 - Package paths that exclude datasets, checkpoints, artifacts, notebooks, and unexpected resources
 
 The clean checkout must contain neither `data/` nor `artifacts/` before tests.

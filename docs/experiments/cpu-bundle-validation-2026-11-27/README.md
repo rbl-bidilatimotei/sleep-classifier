@@ -64,3 +64,12 @@ For another source revision, publish a new bundle identifier and build its match
 The source notebook's default `motion-seed42-fold01-cpu-v1.1` output remains unused.
 See [the reproducible workflow](../../cpu-bundle-validation.md) and notebook 49 for operator-controlled export and Linux checks.
 Large replay rows and model files remain local artifacts. Only aggregate verification evidence is tracked here.
+
+
+## Completion checks on 2026-12-07
+
+320 selected synthetic tests pass, including the notebook's operation gates and report-only behavior.
+Ruff and whitespace checks pass. Notebook 49 passes fresh-kernel report-only execution.
+The final runtime wheel includes all six required schemas and passes identity and RECORD validation.
+No CPU model export or Docker prediction replay was repeated during this completion review.
+The original measured bundle, matching wheel, and image remain retained under the recorded revision.
