@@ -67,7 +67,7 @@ Notebook inspection checks response hashes and the expected bundle digest before
 Input files must contain one complete session, with start first and finish last.
 The client validates every event before any HTTP request. Configured event, line, and response limits are mandatory.
 The origin must use HTTP or HTTPS without credentials, query strings, fragments, or additional paths.
-Environment proxies are disabled. Redirects and automatic retries are disabled.
+Environment proxies are disabled. Redirects, compressed replies, and automatic retries are disabled.
 The configured timeout applies to HTTP operations; it is not a hard deadline for the entire replay.
 Use a trusted loopback service. This client adds no public authentication or deployment security layer.
 

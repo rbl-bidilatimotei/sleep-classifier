@@ -374,3 +374,40 @@ def test_mps_manifest_is_observed_without_runtime_restore(replay_config: Path) -
     manifest_path.write_text(json.dumps(manifest))
     report_path = experiment.run(httpx.MockTransport(ReplayServer()))
     assert json.loads(report_path.read_text())["declared_device"] == "mps"
+
+
+def test_compressed_reply_is_rejected_before_body_decode(replay_config: Path) -> None:
+    """Reject decompression expansion before response bytes can exceed the configured bound.
+
+    Args:
+        replay_config (Path): Synthetic client settings and metadata inspector.
+    """
+    transport = CompressedReadinessTransport()
+    with pytest.raises(HTTPReplayError, match="response_encoding_rejected"):
+        HTTPReplayExperiment(replay_config).run(httpx.MockTransport(transport))
+    settings = HTTPReplayConfig.load(replay_config)
+    assert not settings.output_dir.exists()
+    assert transport.calls == 1
+
+
+class CompressedReadinessTransport:
+    """Supply a compressed readiness body despite an explicit identity request."""
+
+    def __init__(self) -> None:
+        """Create a tiny compressed reply without network or model operations."""
+        import gzip
+
+        self.calls = 0
+        self.payload = gzip.compress(b'{"ready":true,"reason":null}')
+
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        """Verify encoding negotiation and return an unsupported compressed stream.
+
+        Args:
+            request (httpx.Request): Outbound client request.
+        """
+        self.calls += 1
+        assert request.headers["Accept-Encoding"] == "identity"
+        headers = {"Content-Type": "application/json", "Content-Encoding": "gzip"}
+        return httpx.Response(200, stream=httpx.ByteStream(self.payload), headers=headers)

@@ -25,6 +25,6 @@ No probability comparison against a separately restored model ran during this te
 Notebook 49's native and Linux parity checks remain the evidence for CPU numerical agreement.
 The synthetic input adds no sleep-stage accuracy result.
 
-The synthetic CI selection passes 400 tests, including malformed replies, transport failures, and a real CPU FastAPI fixture.
+The synthetic CI selection passes 401 tests, including malformed replies, transport failures, and a real CPU FastAPI fixture.
 Ruff, whitespace checks, and fresh-kernel report-only notebook execution also pass.
 The source notebook remains output-free and leaves session submission disabled.

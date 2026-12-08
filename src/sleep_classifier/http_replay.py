@@ -121,7 +121,8 @@ class HTTPReplayExperiment:
         manifest, events, manifest_digest = self._preflight()
         with httpx.Client(base_url=self.settings.base_url,
                           timeout=self.settings.request_timeout_seconds, trust_env=False,
-                          follow_redirects=False, transport=transport) as client:
+                          follow_redirects=False, headers={"Accept-Encoding": "identity"},
+                          transport=transport) as client:
             readiness = self._request_json(client, "GET", "/readyz")
             if (type(readiness) is not dict or readiness.keys() != {"ready", "reason"}
                     or readiness["ready"] is not True or readiness["reason"] is not None):
@@ -187,6 +188,9 @@ class HTTPReplayExperiment:
             with client.stream(method, path, content=content, headers=headers) as response:
                 if 300 <= response.status_code < 400:
                     raise HTTPReplayError("redirect_rejected")
+                encoding = response.headers.get("content-encoding", "identity")
+                if encoding.strip().lower() != "identity":
+                    raise HTTPReplayError("response_encoding_rejected")
                 data = bytearray()
                 for chunk in response.iter_bytes():
                     if len(data) + len(chunk) > self.settings.max_response_bytes:
