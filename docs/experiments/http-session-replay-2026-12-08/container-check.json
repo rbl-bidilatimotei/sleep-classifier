@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "container_image": "sleep-classifier:cpu-754533ad9492",
+  "image_id": "sha256:135be4d486edb1fbb78ee39ff000e3d8e76bc5f12092f21f8d542f8b12f6e5dd",
+  "network_binding": "127.0.0.1:ephemeral",
+  "read_only_root": true,
+  "service_revision": "754533ad9492284e3cf9effe7079dd6628893066",
+  "input_scope": "synthetic_example_only",
+  "training_performed": false,
+  "gpu_used": false,
+  "test_observations_read": false,
+  "owned_container_removed": true
+}

@@ -183,3 +183,6 @@ The image's HEALTHCHECK measures liveness, not inference readiness.
 - [FastAPI lifespan tests](https://fastapi.tiangolo.com/advanced/testing-events/)
 
 The [measured local validation](experiments/ci-local-service-2026-11-26/README.md) records synthetic contracts, wheel checks, and the no-bundle container smoke.
+
+Use the [HTTP acceptance client](http-session-replay.md) to save repeatable synthetic session evidence.
+It observes the advertised bundle identity without loading a model in the client.
