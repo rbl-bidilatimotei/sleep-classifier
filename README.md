@@ -505,3 +505,7 @@ Verified: [frozen CPU and Docker inference](docs/experiments/cpu-bundle-validati
 Both native and Linux CPU preserve all 4,587 recorded MPS class decisions within the 2e-6 probability tolerance.
 Docker FastAPI reports ready and completes the synthetic raw-event session with two predictions and one coverage skip.
 No training, GPU execution, or final-test observation reads occurred.
+
+Reviewed: [notebook-49 operator export and replay](docs/experiments/cpu-bundle-validation-2026-12-07/README.md).
+All 4,587 class decisions, histories, and resets match the saved reference. Native and Linux differences stay below 2e-6.
+The default CPU bundle is complete and must be preserved. Next: repeatable HTTP session acceptance with token-free evidence.
