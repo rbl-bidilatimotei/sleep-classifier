@@ -25,7 +25,8 @@ def test_notebook_defaults_to_explained_metadata_only_inspection() -> None:
     assert "experiment.config_path" in source
     assert "inspect_bundle(" in source and "EvaluationBundle(" not in source
     assert 'expected_manifest["runtime"]["source_revision"]' in source
-    assert "responses_sha256" in source and "expected_manifest_sha256" in source
+    assert "HTTPReplayEvidence(experiment.config_path).verify()" in source
+    assert "HTTPReplayRunPlan(" in source and "REUSE_VERIFIED_REPORT = True" in source
 
 
 def test_default_client_config_uses_synthetic_input_and_fresh_evidence() -> None:

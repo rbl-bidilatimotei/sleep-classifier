@@ -84,3 +84,6 @@ Synthetic tests cover malformed input, response limits, ownership, sequencing, i
 An in-process FastAPI integration restores only a random-weight CPU fixture and checks the complete example session.
 CI uses this synthetic allowlist without datasets, external networking, Docker execution, training, or GPUs.
 The manual container preflight records transport evidence separately from the numerical backend parity report.
+
+Use the [offline verifier and notebook reuse policy](http-replay-evidence.md) for completed matching evidence.
+Notebook 50 can reuse a verified report. The direct CLI retains its fresh-output rule.
