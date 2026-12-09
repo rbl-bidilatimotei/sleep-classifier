@@ -284,3 +284,13 @@ No training, GPU execution, or final-test observation reads occurred.
 Reviewed: [notebook-49 operator export and replay](experiments/cpu-bundle-validation-2026-12-07/README.md).
 All 4,587 class decisions, histories, and resets match the saved reference. Native and Linux differences stay below 2e-6.
 The default CPU bundle is complete and must be preserved. Next: repeatable HTTP session acceptance with token-free evidence.
+
+Prepared: [repeatable HTTP session acceptance](http-session-replay.md) in notebook 50.
+The bounded client checks ordered synthetic events against the matching retained CPU service.
+Saved evidence excludes ownership tokens. The model stays fixed, and the final test stays reserved.
+
+Verified: [HTTP replay preflight](experiments/http-session-replay-2026-12-08/README.md) completes all seventy-six synthetic events against the retained CPU image.
+Two predictions, one skip, and a clean finish pass the response contract. Ownership tokens are not persisted.
+
+Reviewed: [notebook-50 operator acceptance](experiments/http-session-replay-2026-12-09/README.md) matches the synthetic preflight exactly.
+The later `output_exists` rerun preserved that completed evidence. Next: offline verification and explicit cached-report reuse.

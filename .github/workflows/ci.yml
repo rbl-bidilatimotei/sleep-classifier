@@ -64,6 +64,10 @@ jobs:
             tests/test_raw_session_runner.py \
             tests/test_raw_session_cli.py \
             tests/test_http_service.py \
+            tests/test_http_replay.py \
+            tests/test_http_replay_validation.py \
+            tests/test_http_replay_integration.py \
+            tests/test_http_replay_notebook.py \
             tests/test_service_sessions.py \
             tests/test_ci_contract.py
       - name: Build the exact-revision runtime wheel

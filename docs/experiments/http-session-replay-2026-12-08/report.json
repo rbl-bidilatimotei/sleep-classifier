@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "status": "passed",
+  "expected_manifest_sha256": "2676330731b94a043170699490cd81a73e0765528a306b58e84136f6b8649f5f",
+  "bundle_id": "motion-seed42-fold01-cpu-v1.1",
+  "checkpoint_sha256": "f85ed360769ffb1f6a11919d6972f80456a18112b3a30ea9d812b02a652f55c4",
+  "expected_runtime": {
+    "source_revision": "754533ad9492284e3cf9effe7079dd6628893066",
+    "project_version": "0.1.0",
+    "python_requires": ">=3.11,<3.13",
+    "validated_device": "cpu"
+  },
+  "declared_device": "cpu",
+  "identity_scope": "advertised_bundle_and_checkpoint_only",
+  "input_events_sha256": "75805af4adf1fd39231f6e3a49ea108259782cb9f1e11e780788b45c635dfc46",
+  "input_events": 76,
+  "accepted_events": 76,
+  "response_records": 5,
+  "responses_file": "responses.jsonl",
+  "responses_sha256": "a3c0009401e6ef169677671725a9167c688e6e6a0780a08d14f473dcaf8ed040",
+  "request_timeout_seconds": 10,
+  "predicted_epochs": 2,
+  "skipped_epochs": 1,
+  "server_reported_integrity": {
+    "state_sha256": "97e3a12dc04ea5490e3f2b6aca243e2be8c809ebd0af6988d267f24108acee9d",
+    "evaluation_mode": true,
+    "gradients_created": false,
+    "weights_unchanged": true
+  },
+  "error": null,
+  "automatic_retries": 0,
+  "failed_event_sequence": null,
+  "observed_bundle_match": true,
+  "observed_checkpoint_match": true
+}

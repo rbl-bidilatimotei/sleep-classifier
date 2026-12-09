@@ -34,6 +34,7 @@ service = [
     { include-group = "gru" },
     "fastapi>=0.115,<1",
     "uvicorn>=0.30,<1",
+    "httpx2>=2,<3",
 ]
 notebook = ["jupyterlab>=4.0", "ipykernel>=6.0", "nbconvert>=7.0"]
 opal = [
