@@ -301,3 +301,6 @@ The strict CLI preserves existing outputs. No model or final-test changes are pa
 
 Verified: [offline evidence and notebook reuse](experiments/http-evidence-verification-2026-12-09/README.md) passes against the completed operator session.
 The new notebook gate reuses that evidence without HTTP requests, model restoration, or evidence changes.
+
+Reviewed: [notebook-51 operator verification](experiments/http-evidence-operator-2026-12-09/README.md) passes offline inspection and returns `reuse`.
+Saved evidence stays unchanged. Next: live session lifecycle safety checks with bounded synthetic probes.
