@@ -516,3 +516,6 @@ Saved evidence excludes ownership tokens. The model stays fixed, and the final t
 
 Verified: [HTTP replay preflight](docs/experiments/http-session-replay-2026-12-08/README.md) completes all seventy-six synthetic events against the retained CPU image.
 Two predictions, one skip, and a clean finish pass the response contract. Ownership tokens are not persisted.
+
+Reviewed: [notebook-50 operator acceptance](docs/experiments/http-session-replay-2026-12-09/README.md) matches the synthetic preflight exactly.
+The later `output_exists` rerun preserved that completed evidence. Next: offline verification and explicit cached-report reuse.
