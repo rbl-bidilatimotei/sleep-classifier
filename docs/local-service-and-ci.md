@@ -186,3 +186,6 @@ The [measured local validation](experiments/ci-local-service-2026-11-26/README.m
 
 Use the [HTTP acceptance client](http-session-replay.md) to save repeatable synthetic session evidence.
 It observes the advertised bundle identity without loading a model in the client.
+
+Use the [bounded lifecycle audit](http-lifecycle-audit.md) to check rejected mutations, owner cancellation, and recovery.
+It uses zero-duration synthetic sessions against a dedicated matching service.

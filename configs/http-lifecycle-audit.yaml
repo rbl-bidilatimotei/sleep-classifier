@@ -1,0 +1,6 @@
+base_url: http://127.0.0.1:8000
+bundle_dir: ../artifacts/evaluation-bundles/motion-seed42-fold01-cpu-v1.1
+output_dir: ../artifacts/http-lifecycle-audit/run-01
+request_timeout_seconds: 10
+max_response_bytes: 262144
+session_id: lifecycle-demo
