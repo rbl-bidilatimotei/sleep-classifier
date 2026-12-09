@@ -269,3 +269,18 @@ One CPU job checks lint, selected synthetic contracts, and exact-revision wheel 
 A single-worker FastAPI interface adds session ownership, event sequencing, expiry, and cancellation around the unchanged runner.
 The default container serves health checks without a bundle. Validated Linux CPU inference remains a separate milestone.
 No datasets, training, or GPU inference are part of this work. Keep the final test reserved.
+
+Prepared: [CPU bundle validation and Docker inference](cpu-bundle-validation.md).
+The frozen CPU export compares full development-fold probabilities, classes, histories, and resets with saved MPS outputs.
+A separate CPU manifest records measured parity and binds a label-free replay for Linux container checks.
+MPS alternatives are documented in the [container research](research/docker-mps-2026-11-27.md).
+Keep the model fixed, the final test untouched, and training and GPU execution disabled.
+
+Verified: [frozen CPU and Docker inference](experiments/cpu-bundle-validation-2026-11-27/README.md).
+Both native and Linux CPU preserve all 4,587 recorded MPS class decisions within the 2e-6 probability tolerance.
+Docker FastAPI reports ready and completes the synthetic raw-event session with two predictions and one coverage skip.
+No training, GPU execution, or final-test observation reads occurred.
+
+Reviewed: [notebook-49 operator export and replay](experiments/cpu-bundle-validation-2026-12-07/README.md).
+All 4,587 class decisions, histories, and resets match the saved reference. Native and Linux differences stay below 2e-6.
+The default CPU bundle is complete and must be preserved. Next: repeatable HTTP session acceptance with token-free evidence.

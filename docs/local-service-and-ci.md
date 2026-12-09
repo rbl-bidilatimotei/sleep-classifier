@@ -21,7 +21,7 @@ The automatic job checks:
 - Ruff across the repository
 - An explicit list of synthetic bundle, protocol, runner, HTTP, session, and package tests
 - A wheel built from the exact checkout revision
-- Embedded runtime identity, five schemas, package metadata, and every wheel RECORD hash
+- Embedded runtime identity, versioned schemas, package metadata, and every wheel RECORD hash
 - Package paths that exclude datasets, checkpoints, artifacts, notebooks, and unexpected resources
 
 The clean checkout must contain neither `data/` nor `artifacts/` before tests.
@@ -73,7 +73,8 @@ Set `SLEEP_SERVICE_CONFIG` to the copied config path before launching the server
 The service never accepts a bundle path from an HTTP request.
 
 The loader requires the exact export runtime revision and validated device.
-The current evaluation bundle requires MPS. Older exported bundles require their retained matching wheel or a new export identifier.
+The original version-1.0 evaluation bundle requires MPS.
+Use the [version-1.1 CPU workflow](cpu-bundle-validation.md) for validated CPU serving. Older exported bundles require their retained matching wheel or a new export identifier.
 A failed runtime or device check leaves readiness false. The service does not fall back to CPU.
 No bundle is exported or fitted automatically.
 
@@ -167,7 +168,7 @@ Do not publish this evaluation image as a clinical service.
 
 The default container has no bundle. Expect liveness 200 and readiness 503.
 The current MPS profile cannot run in a Linux CPU container.
-A ready Linux inference service requires a separately validated CPU profile and matching bundle contract.
+The [CPU bundle validation workflow](cpu-bundle-validation.md) supplies a separate profile and Linux replay check before serving.
 Changing a manifest device field is not validation. Do not disable the loader guard.
 The image's HEALTHCHECK measures liveness, not inference readiness.
 

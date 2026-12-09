@@ -83,19 +83,22 @@ def strict_json_loads(data: bytes | str) -> Any:
 
 
 @cache
-def _validator(schema_name: str) -> Draft202012Validator:
+def _validator(schema_name: str, version: str = "v1") -> Draft202012Validator:
     """Load a schema from package resources or an editable source checkout.
 
     Args:
-        schema_name (str): Version-one schema basename without the suffix.
+        schema_name (str): Supported schema basename without the suffix.
+        version (str): Schema resource directory selected by the manifest version.
     """
     if schema_name not in ("manifest", "epoch-request", "epoch-response"):
         raise ValueError(f"Unknown bundle schema {schema_name!r}")
+    if version not in ("v1", "v1_1") or (version != "v1" and schema_name != "manifest"):
+        raise ValueError("Unsupported bundle schema resource version")
     filename = f"{schema_name}.schema.json"
-    resource = files("sleep_classifier").joinpath("bundle_schemas", "v1", filename)
+    resource = files("sleep_classifier").joinpath("bundle_schemas", version, filename)
     if not resource.is_file():
         root = Path(__file__).resolve().parents[2]
-        resource = root / "schemas" / "inference-bundle" / "v1" / filename
+        resource = root / "schemas" / "inference-bundle" / version / filename
     return Draft202012Validator(strict_json_loads(resource.read_bytes()))
 
 
@@ -120,14 +123,20 @@ def _validate_json_values(value: Any) -> None:
 
 
 def validate_schema(instance: Any, schema_name: str) -> None:
-    """Validate a decoded JSON value against a version-one schema.
+    """Validate a decoded JSON value against its explicit supported schema version.
 
     Args:
         instance (Any): Decoded bundle manifest, epoch request, or epoch response.
-        schema_name (str): Version-one schema basename without the suffix.
+        schema_name (str): Supported schema basename without the suffix.
     """
+    version = "v1"
+    if schema_name == "manifest" and isinstance(instance, dict):
+        declared = instance.get("schema_version")
+        if declared not in ("1.0.0", "1.1.0"):
+            raise ValueError("Invalid manifest: unsupported schema_version")
+        version = "v1_1" if declared == "1.1.0" else "v1"
     try:
-        _validator(schema_name).validate(instance)
+        _validator(schema_name, version).validate(instance)
     except ValidationError as error:
         field = ".".join(str(part) for part in error.absolute_path)
         location = f" at {field}" if field else ""

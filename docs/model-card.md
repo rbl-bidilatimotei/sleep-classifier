@@ -100,3 +100,7 @@ It reports coverage skips and session integrity explicitly. Synthetic integratio
 
 The [local HTTP interface and container](local-service-and-ci.md) wrap the fixed evaluation runner.
 The container defaults to no bundle and reports not-ready. Linux CPU inference still requires a separately validated bundle profile.
+
+The [CPU bundle workflow](cpu-bundle-validation.md) adds an explicit CPU backend-validation contract.
+It preserves the fixed weights and transforms, compares against saved development predictions, and requires a separate Linux replay check.
+Native MPS and experimental container bridges remain distinct runtime profiles. The final test stays reserved.

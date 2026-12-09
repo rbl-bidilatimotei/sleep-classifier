@@ -129,6 +129,10 @@ def _read_bundle_files(bundle_dir: Path) -> tuple[dict[str, Any], bytes]:
         validate_schema(manifest, "manifest")
 
         file_records = manifest["files"]
+        if (manifest["schema_version"] == "1.1.0"
+                and manifest["backend_validation"]["checkpoint_sha256"]
+                != file_records["checkpoint"]["sha256"]):
+            raise ValueError("CPU validation checkpoint digest differs from packaged bytes")
         _read_verified_file(descriptor, _FILES["model_card"], file_records["model_card"]["sha256"])
         lock = _read_verified_file(
             descriptor, _FILES["environment_lock"], file_records["environment_lock"]["sha256"],
@@ -189,13 +193,14 @@ class EvaluationBundle:
         return float(self._checkpoint["motion_features"]["imputation_mean"])
 
 
-    def predictor(self, device: str = "mps") -> "BundlePredictor":
+    def predictor(self, device: str | None = None) -> "BundlePredictor":
         """Create an empty stream on the device validated for this bundle.
 
         Args:
-            device (str): Explicit device. It must match the manifest's validated backend.
+            device (str | None): Requested backend; None selects the manifest's validated device.
         """
         validated = self._manifest["runtime"]["validated_device"]
+        device = validated if device is None else device
         if device != validated:
             raise ValueError(f"Bundle prediction requires the validated device {validated!r}")
         digest = self._manifest["files"]["checkpoint"]["sha256"]
