@@ -311,3 +311,6 @@ No sensor events, prediction epochs, model changes, or final-test observations a
 
 Verified: [synthetic lifecycle checks](experiments/http-lifecycle-synthetic-2026-12-09/README.md) pass against the actual in-process CPU API routes.
 The operator Docker audit remains opt-in. The model and final test remain unchanged.
+
+Reviewed: [notebook-52 operator lifecycle audit](experiments/http-lifecycle-operator-2026-12-10/README.md) passes eleven cases across twelve requests.
+Next: one offline acceptance report combining the saved bundle, replay, and lifecycle evidence.

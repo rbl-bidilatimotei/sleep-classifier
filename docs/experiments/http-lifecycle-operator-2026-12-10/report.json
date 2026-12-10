@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0.0",
+  "status": "passed",
+  "expected_manifest_sha256": "2676330731b94a043170699490cd81a73e0765528a306b58e84136f6b8649f5f",
+  "bundle_id": "motion-seed42-fold01-cpu-v1.1",
+  "checkpoint_sha256": "f85ed360769ffb1f6a11919d6972f80456a18112b3a30ea9d812b02a652f55c4",
+  "expected_runtime": {
+    "source_revision": "754533ad9492284e3cf9effe7079dd6628893066",
+    "project_version": "0.1.0",
+    "python_requires": ">=3.11,<3.13",
+    "validated_device": "cpu"
+  },
+  "identity_scope": "advertised_bundle_and_checkpoint_only",
+  "cases": [
+    {
+      "name": "start",
+      "expected_status": 200,
+      "actual_status": 200,
+      "passed": true
+    },
+    {
+      "name": "competing_start_rejected",
+      "expected_status": 409,
+      "actual_status": 409,
+      "passed": true
+    },
+    {
+      "name": "wrong_owner_finish_rejected",
+      "expected_status": 403,
+      "actual_status": 403,
+      "passed": true
+    },
+    {
+      "name": "future_sequence_rejected",
+      "expected_status": 409,
+      "actual_status": 409,
+      "passed": true
+    },
+    {
+      "name": "stale_sequence_rejected",
+      "expected_status": 409,
+      "actual_status": 409,
+      "passed": true
+    },
+    {
+      "name": "wrong_owner_cancel_rejected",
+      "expected_status": 403,
+      "actual_status": 403,
+      "passed": true
+    },
+    {
+      "name": "future_cancel_sequence_rejected",
+      "expected_status": 409,
+      "actual_status": 409,
+      "passed": true
+    },
+    {
+      "name": "owner_cancel",
+      "expected_status": 200,
+      "actual_status": 200,
+      "passed": true
+    },
+    {
+      "name": "former_owner_rejected",
+      "expected_status": 409,
+      "actual_status": 409,
+      "passed": true
+    },
+    {
+      "name": "recovery_start",
+      "expected_status": 200,
+      "actual_status": 200,
+      "passed": true
+    },
+    {
+      "name": "recovery_finish",
+      "expected_status": 200,
+      "actual_status": 200,
+      "passed": true
+    }
+  ],
+  "request_count": 12,
+  "maximum_requests": 12,
+  "completed_cases": 11,
+  "failure_code": null,
+  "failed_case": null,
+  "server_reported_integrity": {
+    "state_sha256": "97e3a12dc04ea5490e3f2b6aca243e2be8c809ebd0af6988d267f24108acee9d",
+    "evaluation_mode": true,
+    "gradients_created": false,
+    "weights_unchanged": true
+  },
+  "automatic_retries": 0,
+  "planned_owner_cancellation_passed": true,
+  "automatic_cleanup_requests": 0,
+  "sensor_events_submitted": 0,
+  "prediction_epochs_requested": 0
+}
