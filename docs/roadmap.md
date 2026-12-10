@@ -294,3 +294,13 @@ Two predictions, one skip, and a clean finish pass the response contract. Owners
 
 Reviewed: [notebook-50 operator acceptance](experiments/http-session-replay-2026-12-09/README.md) matches the synthetic preflight exactly.
 The later `output_exists` rerun preserved that completed evidence. Next: offline verification and explicit cached-report reuse.
+
+Prepared: [offline HTTP evidence and safe reuse](http-replay-evidence.md) in notebook 51.
+Notebook 50 distinguishes a new session from verified cached evidence before any HTTP submission.
+The strict CLI preserves existing outputs. No model or final-test changes are part of this milestone.
+
+Verified: [offline evidence and notebook reuse](experiments/http-evidence-verification-2026-12-09/README.md) passes against the completed operator session.
+The new notebook gate reuses that evidence without HTTP requests, model restoration, or evidence changes.
+
+Reviewed: [notebook-51 operator verification](experiments/http-evidence-operator-2026-12-09/README.md) passes offline inspection and returns `reuse`.
+Saved evidence stays unchanged. Next: live session lifecycle safety checks with bounded synthetic probes.

@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "scope": "aggregate_saved_evidence_only",
+  "baseline_reproduced": "output_exists",
+  "new_notebook_action": "reuse",
+  "accepted_events": 76,
+  "predicted_epochs": 2,
+  "skipped_epochs": 1,
+  "expected_manifest_sha256": "2676330731b94a043170699490cd81a73e0765528a306b58e84136f6b8649f5f",
+  "responses_sha256": "a3c0009401e6ef169677671725a9167c688e6e6a0780a08d14f473dcaf8ed040",
+  "evidence_bytes_unchanged": true,
+  "http_requests": 0,
+  "model_restored": false,
+  "training_performed": false,
+  "gpu_used": false,
+  "test_observations_read": false,
+  "remote_executable_attested": false
+}
