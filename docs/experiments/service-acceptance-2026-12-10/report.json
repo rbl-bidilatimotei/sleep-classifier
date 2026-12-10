@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0.0",
+  "status": "passed",
+  "scope": "saved_evaluation_evidence_only",
+  "bundle": {
+    "bundle_id": "motion-seed42-fold01-cpu-v1.1",
+    "artifact_role": "evaluation_fold",
+    "checkpoint_sha256": "f85ed360769ffb1f6a11919d6972f80456a18112b3a30ea9d812b02a652f55c4",
+    "manifest_sha256": "2676330731b94a043170699490cd81a73e0765528a306b58e84136f6b8649f5f",
+    "declared_device": "cpu",
+    "runtime": {
+      "source_revision": "754533ad9492284e3cf9effe7079dd6628893066",
+      "project_version": "0.1.0",
+      "python_requires": ">=3.11,<3.13",
+      "validated_device": "cpu"
+    },
+    "backend_validation": {
+      "validation_epochs": 4587,
+      "maximum_probability_difference": 1.0728836059570312e-06,
+      "prediction_disagreements": 0,
+      "history_lengths_match": true,
+      "reset_reasons_match": true,
+      "weights_unchanged": true,
+      "gradients_created": false,
+      "training_performed": false,
+      "test_observations_read": false,
+      "source_predictions_sha256": "a11244dce559e174d43adf7a64889f8e2d6690fbcc0383132a6c29b8540cab7e",
+      "reference_rows_sha256": "0b2c3933d0a13fc9f475c8e9294ecae1049f1b31c55fa372d3a3043598585b74",
+      "reference_device": "mps",
+      "candidate_device": "cpu",
+      "absolute_tolerance": 2e-06,
+      "checkpoint_sha256": "f85ed360769ffb1f6a11919d6972f80456a18112b3a30ea9d812b02a652f55c4",
+      "platform": {
+        "system": "Darwin",
+        "machine": "arm64",
+        "python": "3.11.16",
+        "torch": "2.15.0"
+      }
+    }
+  },
+  "replay": {
+    "accepted_events": 76,
+    "predicted_epochs": 2,
+    "skipped_epochs": 1,
+    "response_records": 5,
+    "automatic_retries": 0,
+    "server_reported_integrity": {
+      "state_sha256": "97e3a12dc04ea5490e3f2b6aca243e2be8c809ebd0af6988d267f24108acee9d",
+      "evaluation_mode": true,
+      "gradients_created": false,
+      "weights_unchanged": true
+    }
+  },
+  "lifecycle": {
+    "request_count": 12,
+    "maximum_requests": 12,
+    "completed_cases": 11,
+    "cases": [
+      {
+        "name": "start",
+        "expected_status": 200,
+        "actual_status": 200,
+        "passed": true
+      },
+      {
+        "name": "competing_start_rejected",
+        "expected_status": 409,
+        "actual_status": 409,
+        "passed": true
+      },
+      {
+        "name": "wrong_owner_finish_rejected",
+        "expected_status": 403,
+        "actual_status": 403,
+        "passed": true
+      },
+      {
+        "name": "future_sequence_rejected",
+        "expected_status": 409,
+        "actual_status": 409,
+        "passed": true
+      },
+      {
+        "name": "stale_sequence_rejected",
+        "expected_status": 409,
+        "actual_status": 409,
+        "passed": true
+      },
+      {
+        "name": "wrong_owner_cancel_rejected",
+        "expected_status": 403,
+        "actual_status": 403,
+        "passed": true
+      },
+      {
+        "name": "future_cancel_sequence_rejected",
+        "expected_status": 409,
+        "actual_status": 409,
+        "passed": true
+      },
+      {
+        "name": "owner_cancel",
+        "expected_status": 200,
+        "actual_status": 200,
+        "passed": true
+      },
+      {
+        "name": "former_owner_rejected",
+        "expected_status": 409,
+        "actual_status": 409,
+        "passed": true
+      },
+      {
+        "name": "recovery_start",
+        "expected_status": 200,
+        "actual_status": 200,
+        "passed": true
+      },
+      {
+        "name": "recovery_finish",
+        "expected_status": 200,
+        "actual_status": 200,
+        "passed": true
+      }
+    ],
+    "planned_owner_cancellation_passed": true,
+    "automatic_cleanup_requests": 0,
+    "server_reported_integrity": {
+      "state_sha256": "97e3a12dc04ea5490e3f2b6aca243e2be8c809ebd0af6988d267f24108acee9d",
+      "evaluation_mode": true,
+      "gradients_created": false,
+      "weights_unchanged": true
+    }
+  },
+  "provenance": {
+    "expected_manifest_sha256": "2676330731b94a043170699490cd81a73e0765528a306b58e84136f6b8649f5f",
+    "replay_report_sha256": "a8a40c91feadf599f38e24ce0bf5c488d02bb8acb26561436d5f699e6616ebdc",
+    "replay_responses_sha256": "a3c0009401e6ef169677671725a9167c688e6e6a0780a08d14f473dcaf8ed040",
+    "lifecycle_report_sha256": "074bb23f469156c47cc8adf46cf9e34c662a43f37a31a7822907dedc03dffdfd"
+  },
+  "limitations": [
+    "Saved aggregate evidence does not establish current service readiness.",
+    "Local checks do not authenticate the evidence with a trusted signature.",
+    "The reports do not independently attest remote code, device, model weights, or HTTP origin.",
+    "Saved records omit ownership envelopes and exact request-to-record associations.",
+    "Saved native backend evidence adds no Linux replay or accuracy result."
+  ]
+}

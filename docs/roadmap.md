@@ -314,3 +314,10 @@ The operator Docker audit remains opt-in. The model and final test remain unchan
 
 Reviewed: [notebook-52 operator lifecycle audit](experiments/http-lifecycle-operator-2026-12-10/README.md) passes eleven cases across twelve requests.
 Next: one offline acceptance report combining the saved bundle, replay, and lifecycle evidence.
+
+Prepared: [saved service acceptance report](service-acceptance-report.md) in notebook 53.
+One offline page combines validated bundle, replay, and lifecycle evidence with source hashes and interpretation limits.
+Report generation needs no running service, model restoration, training, or GPU. The final test stays reserved.
+
+Verified: [offline acceptance preflight](experiments/service-acceptance-2026-12-10/README.md) combines the operator reports without changing source evidence.
+The standalone page is a saved-evidence view. It adds no live readiness or model accuracy claim.

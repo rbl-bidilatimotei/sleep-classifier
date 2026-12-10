@@ -67,6 +67,9 @@ jobs:
             tests/test_http_replay.py \
             tests/test_http_transport.py \
             tests/test_http_lifecycle_audit.py \
+            tests/test_http_lifecycle_evidence.py \
+            tests/test_service_acceptance_report.py \
+            tests/test_acceptance_html.py \
             tests/test_http_lifecycle_notebook.py \
             tests/test_http_replay_validation.py \
             tests/test_http_replay_evidence.py \
