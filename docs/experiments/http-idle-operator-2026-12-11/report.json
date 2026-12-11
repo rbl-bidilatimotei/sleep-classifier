@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.0.0",
+  "status": "passed",
+  "expected_manifest_sha256": "2676330731b94a043170699490cd81a73e0765528a306b58e84136f6b8649f5f",
+  "bundle_id": "motion-seed42-fold01-cpu-v1.1",
+  "checkpoint_sha256": "f85ed360769ffb1f6a11919d6972f80456a18112b3a30ea9d812b02a652f55c4",
+  "expected_runtime": {
+    "source_revision": "754533ad9492284e3cf9effe7079dd6628893066",
+    "project_version": "0.1.0",
+    "python_requires": ">=3.11,<3.13",
+    "validated_device": "cpu"
+  },
+  "identity_scope": "advertised_bundle_and_checkpoint_only",
+  "service_config_sha256": "f4d5f09522940738c5d50fe7dbff5bbc29e8d5d0d9f09d29e61a4297b4c18aa5",
+  "service_configuration_scope": "declared_local_configuration_only",
+  "cases": [
+    {
+      "name": "start",
+      "expected_status": 200,
+      "actual_status": 200,
+      "passed": true
+    },
+    {
+      "name": "wrong_owner_rejected_during_idle",
+      "expected_status": 403,
+      "actual_status": 403,
+      "passed": true
+    },
+    {
+      "name": "post_idle_readiness",
+      "expected_status": 200,
+      "actual_status": 200,
+      "passed": true
+    },
+    {
+      "name": "expired_owner_rejected",
+      "expected_status": 409,
+      "actual_status": 409,
+      "passed": true
+    },
+    {
+      "name": "recovery_start",
+      "expected_status": 200,
+      "actual_status": 200,
+      "passed": true
+    },
+    {
+      "name": "recovery_finish",
+      "expected_status": 200,
+      "actual_status": 200,
+      "passed": true
+    }
+  ],
+  "request_count": 7,
+  "maximum_requests": 7,
+  "completed_cases": 6,
+  "failure_code": null,
+  "failed_case": null,
+  "timing": {
+    "declared_idle_timeout_seconds": 3.0,
+    "planned_probe_offset_seconds": 1.0,
+    "planned_readiness_offset_seconds": 3.5,
+    "wrong_owner_request_start_seconds": 1.002737167000305,
+    "wrong_owner_response_end_seconds": 1.009352624998428,
+    "post_idle_readiness_request_start_seconds": 3.500878249993548,
+    "post_idle_readiness_response_end_seconds": 3.5052206669934094,
+    "observed_wait_seconds": 3.494097167000291,
+    "timing_window_valid": true
+  },
+  "server_reported_integrity": {
+    "state_sha256": "97e3a12dc04ea5490e3f2b6aca243e2be8c809ebd0af6988d267f24108acee9d",
+    "evaluation_mode": true,
+    "gradients_created": false,
+    "weights_unchanged": true
+  },
+  "automatic_retries": 0,
+  "automatic_cleanup_requests": 0,
+  "sensor_events_submitted": 0,
+  "prediction_epochs_requested": 0,
+  "scope": "observed_expiry_under_declared_timeout"
+}

@@ -331,3 +331,6 @@ The ordinary service profile, model, and final test remain unchanged. Live execu
 
 Verified: [synthetic idle-expiry checks](experiments/http-idle-synthetic-2026-12-11/README.md) pass actual API routes with a virtual clock and reject an injected refresh bug.
 The operator audit remains opt-in against a dedicated short-timeout CPU service.
+
+Reviewed: [notebook-54 operator expiry observations](experiments/http-idle-operator-2026-12-11/README.md) records six passed cases, but lacks the final old-owner response timestamp.
+A delayed-request control exposes a false-pass risk. Next: bound that response and repeat with version-1.1 evidence.
