@@ -82,3 +82,10 @@ The audit observes an expired owner followed by a fresh session. It does not ind
 Its timing result is conditional on the dedicated service using the declared configuration.
 Parallel races, durable lost-response recovery, and prediction accuracy remain outside this audit.
 The existing saved acceptance page stays unchanged until this supplemental result is reviewed.
+
+## Version-1.0 limitation and follow-up
+
+The original readiness-only window does not bound the final old-owner response.
+A late fifth request can return expiry after both deadlines and create a false nonrefresh inference.
+Use the [version-1.1 response-window follow-up](http-idle-response-window.md) for a new complete timing run.
+Keep the original report unchanged and interpret it as expiry/recovery observations with limited timing evidence.

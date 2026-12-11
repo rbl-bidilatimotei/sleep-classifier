@@ -21,6 +21,7 @@ from sleep_classifier.http_transport import BoundedJSONTransport, HTTPReplayErro
 from sleep_classifier.service_config import ServiceConfig
 
 LOGGER = logging.getLogger(__name__)
+REPORT_SCHEMA_VERSION = "1.1.0"
 
 
 def _configuration_bytes(path: Path) -> bytes:
@@ -162,7 +163,12 @@ class _IdleProbe:
             "wrong_owner_response_end_seconds": None,
             "post_idle_readiness_request_start_seconds": None,
             "post_idle_readiness_response_end_seconds": None,
+            "expired_owner_request_start_seconds": None,
+            "expired_owner_response_end_seconds": None,
+            "earliest_possible_refreshed_deadline_seconds": None,
             "observed_wait_seconds": 0.0,
+            "readiness_window_valid": False,
+            "expiry_response_window_valid": False,
             "timing_window_valid": False,
         }
 
@@ -191,8 +197,7 @@ class _IdleProbe:
         self.origin = self.clock.now()
         LOGGER.info("Owner accepted; starting bounded idle observation")
         self._observe_idle_window(events[1], token)
-        self._request("expired_owner_rejected", "POST", 1, token, events[1], 409,
-                      {"error": "no_active_session"})
+        self._check_expired_owner(events[1], token)
         self._recovery_session()
 
 
@@ -209,6 +214,9 @@ class _IdleProbe:
         wrong_token = "audit-invalid" if token != "audit-invalid" else "audit-invalid-other"
         before = self.clock.now()
         self.timing["wrong_owner_request_start_seconds"] = before - self.origin
+        self.timing["earliest_possible_refreshed_deadline_seconds"] = (
+            before - self.origin + self.timeout
+        )
         self._request("wrong_owner_rejected_during_idle", "POST", 1, wrong_token, finish, 403,
                       {"error": "invalid_owner"})
         self.current_case = "probe_timing"
@@ -230,7 +238,31 @@ class _IdleProbe:
         self.current_case = "timing_window"
         if ready_start < self.origin + self.timeout or ready_end >= before + self.timeout:
             raise HTTPReplayError("timing_window_missed")
-        self.timing["timing_window_valid"] = True
+        self.timing["readiness_window_valid"] = True
+
+
+    def _check_expired_owner(self, finish: dict[str, Any], token: str) -> None:
+        """Require the decisive old-owner response before any possible refreshed deadline.
+
+        Args:
+            finish (dict[str, Any]): Fixed zero-duration finish event.
+            token (str): Original owner credential held only in memory.
+        """
+        assert self.origin is not None
+        deadline = self.timing["earliest_possible_refreshed_deadline_seconds"]
+        self.current_case = "expiry_response_window"
+        started = self.clock.now() - self.origin
+        self.timing["expired_owner_request_start_seconds"] = started
+        if started >= deadline:
+            raise HTTPReplayError("timing_window_missed")
+        self._request("expired_owner_rejected", "POST", 1, token, finish, 409,
+                      {"error": "no_active_session"})
+        self.timing["expired_owner_response_end_seconds"] = self.clock.now() - self.origin
+        self.current_case = "expiry_response_window"
+        if self.timing["expired_owner_response_end_seconds"] >= deadline:
+            raise HTTPReplayError("timing_window_missed")
+        self.timing["expiry_response_window_valid"] = True
+        self.timing["timing_window_valid"] = self.timing["readiness_window_valid"]
 
 
     def _recovery_session(self) -> None:
@@ -429,7 +461,8 @@ class HTTPIdleExpiryAudit:
             failure (str | None): Stable sanitized failure identifier.
         """
         return {
-            "schema_version": "1.0.0", "status": "passed" if failure is None else "failed",
+            "schema_version": REPORT_SCHEMA_VERSION,
+            "status": "passed" if failure is None else "failed",
             "expected_manifest_sha256": digest, "bundle_id": manifest["bundle_id"],
             "checkpoint_sha256": manifest["files"]["checkpoint"]["sha256"],
             "expected_runtime": manifest["runtime"],

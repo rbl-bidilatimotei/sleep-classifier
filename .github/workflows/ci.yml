@@ -68,6 +68,9 @@ jobs:
             tests/test_http_transport.py \
             tests/test_http_lifecycle_audit.py \
             tests/test_http_idle_expiry_audit.py \
+            tests/test_http_idle_response_window.py \
+            tests/test_http_idle_response_notebook.py \
+            tests/test_idle_response_window_evidence.py \
             tests/test_http_idle_notebook.py \
             tests/test_http_lifecycle_evidence.py \
             tests/test_service_acceptance_report.py \

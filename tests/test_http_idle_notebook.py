@@ -88,16 +88,19 @@ def audit_config(tmp_path: Path, bundle: Path | None = None) -> Path:
     return config
 
 
-def execute_audit_cell(config: Path, enabled: bool) -> RecordingShell:
+def execute_audit_cell(
+    config: Path, enabled: bool, notebook_name: str = "54_http_idle_expiry_audit.ipynb",
+) -> RecordingShell:
     """Execute notebook 54's actual gate with an inert recording shell.
 
     Args:
         config (Path): Alternate client and service configuration.
         enabled (bool): Explicit live-audit gate.
+        notebook_name (str): Source notebook containing the shared audit operation pattern.
     """
     import logging
 
-    notebook = json.loads((ROOT / "notebooks/54_http_idle_expiry_audit.ipynb").read_text())
+    notebook = json.loads((ROOT / "notebooks" / notebook_name).read_text())
     source = next("".join(c["source"]) for c in notebook["cells"]
                   if c["cell_type"] == "code" and "elif RUN_AUDIT:" in "".join(c["source"]))
     shell = RecordingShell()
@@ -212,7 +215,8 @@ def test_actual_cpu_routes_detect_invalid_request_ttl_refresh(
         else:
             report_path = experiment.run(transport=transport, clock=clock, sleep=clock.sleep)
     report = json.loads(report_path.read_text())
-    assert report["timing"]["timing_window_valid"] is True
+    assert report["timing"]["readiness_window_valid"] is True
+    assert report["timing"]["timing_window_valid"] is (not refresh_rejected)
     assert clock.delays == [1, 2.5]
     assert report["automatic_retries"] == report["automatic_cleanup_requests"] == 0
     assert report["sensor_events_submitted"] == report["prediction_epochs_requested"] == 0

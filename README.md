@@ -559,3 +559,10 @@ The operator audit remains opt-in against a dedicated short-timeout CPU service.
 
 Reviewed: [notebook-54 operator expiry observations](docs/experiments/http-idle-operator-2026-12-11/README.md) records six passed cases, but lacks the final old-owner response timestamp.
 A delayed-request control exposes a false-pass risk. Next: bound that response and repeat with version-1.1 evidence.
+
+Prepared: [decisive idle-response window](docs/http-idle-response-window.md) in notebook 55.
+The observer bounds the final old-owner exchange and refuses to infer missing timestamps from legacy reports.
+A fresh version-1.1 audit preserves the original observations, fixed model, and reserved final test.
+
+Verified: [decisive response-window regression](docs/experiments/http-idle-response-window-2026-12-11/README.md) rejects the old late-request false pass and preserves timely expiry checks.
+The operator version-1.1 rerun remains opt-in in notebook 55.
