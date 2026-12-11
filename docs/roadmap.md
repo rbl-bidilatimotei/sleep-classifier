@@ -321,3 +321,6 @@ Report generation needs no running service, model restoration, training, or GPU.
 
 Verified: [offline acceptance preflight](experiments/service-acceptance-2026-12-10/README.md) combines the operator reports without changing source evidence.
 The standalone page is a saved-evidence view. It adds no live readiness or model accuracy claim.
+
+Reviewed: [notebook-53 operator publication](experiments/service-acceptance-operator-2026-12-11/README.md) matches the earlier JSON and HTML preflight exactly.
+The saved-evidence page passes offline verification. Next: a bounded idle-expiry audit with a dedicated short-timeout CPU service.

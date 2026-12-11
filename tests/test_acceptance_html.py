@@ -180,3 +180,37 @@ def test_notebook_is_explained_and_report_only_by_default() -> None:
     assert "RUN_SETUP = False" in source and "RUN_EXPORT = False" in source
     assert "summary = experiment.build()" in source
     assert 'sandbox=""' in source and "escape(preview, quote=True)" in source
+
+
+def test_notebook_preview_uses_iframe_without_recommendation(acceptance_config: Path) -> None:
+    """Keep the sandboxed srcdoc preview free of the HTML iframe recommendation.
+
+    Args:
+        acceptance_config (Path): Complete synthetic evidence selected by the real builder.
+    """
+    import logging
+    import warnings
+    from html import escape
+
+    from IPython.display import IFrame
+
+    notebook = json.loads((ROOT / "notebooks/53_service_acceptance_report.ipynb").read_text())
+    source = next("".join(c["source"]) for c in notebook["cells"]
+                  if c["cell_type"] == "code" and "summary = None" in "".join(c["source"]))
+    frames: list[Any] = []
+    environment: dict[str, Any] = {
+        "experiment": ServiceAcceptanceReport(acceptance_config),
+        "ServiceAcceptanceHTML": ServiceAcceptanceHTML, "IFrame": IFrame, "escape": escape,
+        "display": frames.append, "logger": logging.getLogger("acceptance_preview_test"),
+    }
+    with warnings.catch_warnings(record=True) as captured:
+        warnings.simplefilter("always")
+        exec(compile(source, "notebook53_preview", "exec"), environment)
+        rendered = frames[0]._repr_html_()
+    assert len(frames) == 1 and isinstance(frames[0], IFrame)
+    assert not any("IFrame" in str(item.message) for item in captured)
+    parser = MarkupInventory()
+    parser.feed(rendered)
+    attributes = dict(parser.attributes)
+    assert attributes["sandbox"] == "" and attributes["src"] == "about:blank"
+    assert attributes["srcdoc"] == environment["preview"]
