@@ -1,0 +1,7 @@
+base_url: http://127.0.0.1:8001
+bundle_dir: ../artifacts/evaluation-bundles/motion-seed42-fold01-cpu-v1.1
+service_config: service-cpu-idle-audit.yaml
+output_dir: ../artifacts/http-idle-expiry-audit/run-01
+request_timeout_seconds: 2
+max_response_bytes: 262144
+session_id: idle-expiry-demo

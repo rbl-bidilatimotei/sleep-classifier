@@ -549,3 +549,13 @@ The standalone page is a saved-evidence view. It adds no live readiness or model
 
 Reviewed: [notebook-53 operator publication](docs/experiments/service-acceptance-operator-2026-12-11/README.md) matches the earlier JSON and HTML preflight exactly.
 The saved-evidence page passes offline verification. Next: a bounded idle-expiry audit with a dedicated short-timeout CPU service.
+
+Prepared: [bounded idle-expiry audit](docs/http-idle-expiry-audit.md) in notebook 54.
+A dedicated three-second CPU profile checks rejected-request nonrefresh, expiry, and fresh-session recovery in seven requests.
+The ordinary service profile, model, and final test remain unchanged. Live execution stays opt-in.
+
+Verified: [synthetic idle-expiry checks](docs/experiments/http-idle-synthetic-2026-12-11/README.md) pass actual API routes with a virtual clock and reject an injected refresh bug.
+The operator audit remains opt-in against a dedicated short-timeout CPU service.
+
+Reviewed: [notebook-54 operator expiry observations](docs/experiments/http-idle-operator-2026-12-11/README.md) records six passed cases, but lacks the final old-owner response timestamp.
+A delayed-request control exposes a false-pass risk. Next: bound that response and repeat with version-1.1 evidence.
