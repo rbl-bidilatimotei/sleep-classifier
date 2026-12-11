@@ -1,0 +1,3 @@
+replay_config: http-session-replay.yaml
+lifecycle_config: http-lifecycle-audit.yaml
+output_dir: ../artifacts/service-acceptance-report/run-01
