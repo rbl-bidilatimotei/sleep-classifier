@@ -7,32 +7,17 @@ from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
-from urllib.parse import urlsplit
 
 import httpx2 as httpx
 import yaml
 
 from sleep_classifier.bundle_loader import inspect_bundle
 from sleep_classifier.bundle_publication import publish_directory
-from sleep_classifier.bundle_validation import sha256_bytes, strict_json_loads
+from sleep_classifier.bundle_validation import sha256_bytes
 from sleep_classifier.http_replay_validation import SessionReplyValidator, load_replay_events
+from sleep_classifier.http_transport import BoundedJSONTransport, HTTPReplayError
 
 LOGGER = logging.getLogger(__name__)
-
-
-class HTTPReplayError(Exception):
-    """Expose a stable client error without sensor payloads or ownership credentials."""
-
-    def __init__(self, code: str, report_path: Path | None = None) -> None:
-        """Retain a safe error code and any published partial evidence.
-
-        Args:
-            code (str): Stable failure identifier.
-            report_path (Path | None): Evidence retained after session mutation began.
-        """
-        super().__init__(code)
-        self.code = code
-        self.report_path = report_path
 
 
 @dataclass(frozen=True)
@@ -85,18 +70,7 @@ class HTTPReplayConfig:
         Args:
             value (Any): Operator-provided origin.
         """
-        if type(value) is not str or any(character.isspace() for character in value):
-            raise ValueError("base_url must be an HTTP origin")
-        try:
-            parsed = urlsplit(value)
-            port = parsed.port
-        except ValueError:
-            raise ValueError("base_url must contain a valid host and port") from None
-        if (parsed.scheme not in {"http", "https"} or not parsed.hostname
-                or parsed.username is not None or parsed.password is not None
-                or parsed.path not in {"", "/"} or parsed.query or parsed.fragment
-                or (port is not None and not 0 < port <= 65535)):
-            raise ValueError("base_url must contain only an HTTP scheme, host, and optional port")
+        BoundedJSONTransport.validate_origin(value)
 
 
 class HTTPReplayExperiment:
@@ -183,31 +157,12 @@ class HTTPReplayExperiment:
             event (dict[str, Any] | None): Optional prevalidated event body.
             headers (dict[str, str] | None): Ownership and sequence headers held in memory.
         """
-        content = None if event is None else json.dumps(event, allow_nan=False).encode("utf-8")
-        try:
-            with client.stream(method, path, content=content, headers=headers) as response:
-                if 300 <= response.status_code < 400:
-                    raise HTTPReplayError("redirect_rejected")
-                encoding = response.headers.get("content-encoding", "identity")
-                if encoding.strip().lower() != "identity":
-                    raise HTTPReplayError("response_encoding_rejected")
-                data = bytearray()
-                for chunk in response.iter_bytes():
-                    if len(data) + len(chunk) > self.settings.max_response_bytes:
-                        raise HTTPReplayError("response_too_large")
-                    data.extend(chunk)
-                media_type = response.headers.get("content-type", "").split(";", 1)[0].lower()
-                if media_type.strip() != "application/json":
-                    raise HTTPReplayError("response_content_type_invalid")
-                try:
-                    decoded = strict_json_loads(data.decode("utf-8"))
-                except (ValueError, UnicodeError, RecursionError):
-                    raise HTTPReplayError("response_json_invalid") from None
-                if response.status_code != 200:
-                    self._raise_status(path, response.status_code, decoded)
-                return decoded
-        except httpx.HTTPError:
-            raise HTTPReplayError("http_transport_failed") from None
+        status, decoded = BoundedJSONTransport(client, self.settings.max_response_bytes).request(
+            method, path, event, headers,
+        )
+        if status != 200:
+            self._raise_status(path, status, decoded)
+        return decoded
 
 
     @staticmethod

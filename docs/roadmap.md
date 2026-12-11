@@ -304,3 +304,13 @@ The new notebook gate reuses that evidence without HTTP requests, model restorat
 
 Reviewed: [notebook-51 operator verification](experiments/http-evidence-operator-2026-12-09/README.md) passes offline inspection and returns `reuse`.
 Saved evidence stays unchanged. Next: live session lifecycle safety checks with bounded synthetic probes.
+
+Prepared: [HTTP session lifecycle safety](http-lifecycle-audit.md) in notebook 52.
+Twelve bounded requests check ownership, rejected sequences, explicit cancellation, and a fresh zero-duration session.
+No sensor events, prediction epochs, model changes, or final-test observations are part of the live audit.
+
+Verified: [synthetic lifecycle checks](experiments/http-lifecycle-synthetic-2026-12-09/README.md) pass against the actual in-process CPU API routes.
+The operator Docker audit remains opt-in. The model and final test remain unchanged.
+
+Reviewed: [notebook-52 operator lifecycle audit](experiments/http-lifecycle-operator-2026-12-10/README.md) passes eleven cases across twelve requests.
+Next: one offline acceptance report combining the saved bundle, replay, and lifecycle evidence.
