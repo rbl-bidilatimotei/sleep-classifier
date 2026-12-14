@@ -324,3 +324,23 @@ The standalone page is a saved-evidence view. It adds no live readiness or model
 
 Reviewed: [notebook-53 operator publication](experiments/service-acceptance-operator-2026-12-11/README.md) matches the earlier JSON and HTML preflight exactly.
 The saved-evidence page passes offline verification. Next: a bounded idle-expiry audit with a dedicated short-timeout CPU service.
+
+Prepared: [bounded idle-expiry audit](http-idle-expiry-audit.md) in notebook 54.
+A dedicated three-second CPU profile checks rejected-request nonrefresh, expiry, and fresh-session recovery in seven requests.
+The ordinary service profile, model, and final test remain unchanged. Live execution stays opt-in.
+
+Verified: [synthetic idle-expiry checks](experiments/http-idle-synthetic-2026-12-11/README.md) pass actual API routes with a virtual clock and reject an injected refresh bug.
+The operator audit remains opt-in against a dedicated short-timeout CPU service.
+
+Reviewed: [notebook-54 operator expiry observations](experiments/http-idle-operator-2026-12-11/README.md) records six passed cases, but lacks the final old-owner response timestamp.
+A delayed-request control exposes a false-pass risk. Next: bound that response and repeat with version-1.1 evidence.
+
+Prepared: [decisive idle-response window](http-idle-response-window.md) in notebook 55.
+The observer bounds the final old-owner exchange and refuses to infer missing timestamps from legacy reports.
+A fresh version-1.1 audit preserves the original observations, fixed model, and reserved final test.
+
+Verified: [decisive response-window regression](experiments/http-idle-response-window-2026-12-11/README.md) rejects the old late-request false pass and preserves timely expiry checks.
+The operator version-1.1 rerun remains opt-in in notebook 55.
+
+Reviewed: [notebook-55 operator response window](experiments/http-idle-response-operator-2026-12-14/README.md) passes with about half a second before the decisive cutoff.
+Next: include validated idle evidence in an optional acceptance-report extension while preserving the original page.
