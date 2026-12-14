@@ -1,0 +1,4 @@
+replay_config: http-session-replay.yaml
+lifecycle_config: http-lifecycle-audit.yaml
+idle_config: http-idle-response-window.yaml
+output_dir: ../artifacts/service-acceptance-report-idle/run-01

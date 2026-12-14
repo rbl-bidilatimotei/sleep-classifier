@@ -103,16 +103,19 @@ def test_renderer_does_not_invent_cpu_parity(acceptance_config: Path) -> None:
     assert "Maximum probability difference" not in rendered
 
 
-def execute_export_cell(config: Path, enabled: bool) -> RecordingShell:
+def execute_export_cell(
+    config: Path, enabled: bool, notebook_name: str = "53_service_acceptance_report.ipynb",
+) -> RecordingShell:
     """Execute notebook 53's actual publication gate without starting a process.
 
     Args:
         config (Path): Alternate validated evidence configuration.
         enabled (bool): Explicit report publication gate.
+        notebook_name (str): Source notebook containing the publication gate.
     """
     import logging
 
-    notebook = json.loads((ROOT / "notebooks/53_service_acceptance_report.ipynb").read_text())
+    notebook = json.loads((ROOT / "notebooks" / notebook_name).read_text())
     source = next("".join(cell["source"]) for cell in notebook["cells"]
                   if cell["cell_type"] == "code" and "elif RUN_EXPORT:" in "".join(cell["source"]))
     shell = RecordingShell()

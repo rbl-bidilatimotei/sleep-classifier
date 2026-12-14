@@ -13,6 +13,7 @@ import yaml
 from sleep_classifier.acceptance_html import ServiceAcceptanceHTML
 from sleep_classifier.bundle_loader import inspect_bundle
 from sleep_classifier.bundle_publication import publish_directory
+from sleep_classifier.http_idle_evidence import HTTPIdleEvidence
 from sleep_classifier.http_lifecycle_evidence import HTTPLifecycleEvidence
 from sleep_classifier.http_replay_evidence import HTTPReplayEvidence
 
@@ -31,6 +32,13 @@ _REPLAY_FIELDS = (
 _LIFECYCLE_FIELDS = (
     "request_count", "maximum_requests", "completed_cases", "cases",
     "planned_owner_cancellation_passed", "automatic_cleanup_requests", "server_reported_integrity",
+)
+
+_IDLE_FIELDS = (
+    "request_count", "maximum_requests", "completed_cases", "cases", "timing",
+    "server_reported_integrity", "service_config_sha256", "service_configuration_scope",
+    "automatic_retries", "automatic_cleanup_requests", "sensor_events_submitted",
+    "prediction_epochs_requested",
 )
 
 
@@ -72,6 +80,7 @@ class ServiceAcceptanceConfig:
     replay_config: Path
     lifecycle_config: Path
     output_dir: Path
+    idle_config: Path | None = None
 
     @classmethod
     def load(cls, path: Path) -> "ServiceAcceptanceConfig":
@@ -90,8 +99,10 @@ class ServiceAcceptanceConfig:
             settings = yaml.safe_load(encoded.decode("utf-8"))
         except (yaml.YAMLError, UnicodeError):
             raise ValueError("Acceptance configuration is invalid") from None
-        if type(settings) is not dict or settings.keys() != cls.__dataclass_fields__.keys():
-            raise ValueError("Acceptance configuration requires exactly the documented paths")
+        required = {"replay_config", "lifecycle_config", "output_dir"}
+        if (type(settings) is not dict or not required <= settings.keys()
+                or settings.keys() - required - {"idle_config"}):
+            raise ValueError("Acceptance configuration requires the documented paths only")
         for name, value in settings.items():
             if type(value) is not str or not value.strip():
                 raise ValueError("Acceptance paths must be nonempty strings")
@@ -120,6 +131,14 @@ class ServiceAcceptanceReport:
         }
         self.replay = HTTPReplayEvidence(self.settings.replay_config)
         self.lifecycle = HTTPLifecycleEvidence(self.settings.lifecycle_config)
+        self.idle: HTTPIdleEvidence | None = None
+        if self.settings.idle_config is not None:
+            _reject_symlinks(self.settings.idle_config)
+            self.idle = HTTPIdleEvidence(self.settings.idle_config)
+            self._configuration_digests.update({
+                "idle_config": _bounded_digest(self.settings.idle_config, 65536),
+                "idle_service_config": _bounded_digest(self.idle.settings.service_config, 65536),
+            })
 
 
     def build(self) -> dict[str, Any]:
@@ -156,9 +175,14 @@ class ServiceAcceptanceReport:
         replay = self.replay.verify()
         lifecycle = self.lifecycle.verify()
         self._match_reports(replay, lifecycle)
+        idle = self.idle.verify() if self.idle is not None else None
+        if idle is not None:
+            self._match_reports(replay, idle)
         manifest = inspect_bundle(self.replay.settings.bundle_dir)
         self._match_manifest(manifest, replay, before["replay_manifest"])
         report = self._compose(manifest, replay, lifecycle, before)
+        if idle is not None:
+            self._include_idle_evidence(report, idle, before)
         self._assert_sources_unchanged(before)
         return report, before
 
@@ -178,6 +202,14 @@ class ServiceAcceptanceReport:
             "replay_responses": (replay.output_dir / "responses.jsonl", response_bound),
             "lifecycle_report": (lifecycle.output_dir / "report.json", 65536),
         }
+        if self.idle is not None:
+            assert self.settings.idle_config is not None
+            sources.update({
+                "idle_config": (self.settings.idle_config, 65536),
+                "idle_manifest": (self.idle.settings.bundle_dir / "manifest.json", 1048576),
+                "idle_service_config": (self.idle.settings.service_config, 65536),
+                "idle_report": (self.idle.settings.output_dir / "report.json", 65536),
+            })
         snapshot = {name: _bounded_digest(path, limit) for name, (path, limit) in sources.items()}
         if any(snapshot[key] != value for key, value in self._configuration_digests.items()):
             raise ValueError("Acceptance configuration changed after selection")
@@ -197,19 +229,21 @@ class ServiceAcceptanceReport:
         right = inspect_bundle(self.lifecycle.settings.bundle_dir)
         if left != right:
             raise ValueError("Acceptance bundles changed during verification")
+        if self.idle is not None and inspect_bundle(self.idle.settings.bundle_dir) != left:
+            raise ValueError("Acceptance idle bundle changed during verification")
 
 
     @staticmethod
-    def _match_reports(replay: dict[str, Any], lifecycle: dict[str, Any]) -> None:
+    def _match_reports(reference: dict[str, Any], candidate: dict[str, Any]) -> None:
         """Match expected bundle identity and fixed-state claims across the saved reports.
 
         Args:
-            replay (dict[str, Any]): Verified completed HTTP replay report.
-            lifecycle (dict[str, Any]): Verified successful lifecycle audit report.
+            reference (dict[str, Any]): Verified completed HTTP replay report.
+            candidate (dict[str, Any]): Another verified report selected for the same bundle.
         """
         fields = ("expected_manifest_sha256", "bundle_id", "checkpoint_sha256",
                   "expected_runtime", "server_reported_integrity")
-        if any(replay[field] != lifecycle[field] for field in fields):
+        if any(reference[field] != candidate[field] for field in fields):
             raise ValueError("Saved report identity or fixed-state claims differ")
 
 
@@ -269,6 +303,29 @@ class ServiceAcceptanceReport:
         }
 
 
+    @staticmethod
+    def _include_idle_evidence(
+        report: dict[str, Any], idle: dict[str, Any], snapshot: dict[str, str],
+    ) -> None:
+        """Extend a fresh summary only when strict idle evidence was selected and verified.
+
+        Args:
+            report (dict[str, Any]): Newly composed legacy-compatible summary.
+            idle (dict[str, Any]): Verified version-1.1 idle audit claims.
+            snapshot (dict[str, str]): Pinned source-file identities.
+        """
+        report["schema_version"] = "1.1.0"
+        report["idle_expiry"] = {key: deepcopy(idle[key]) for key in _IDLE_FIELDS}
+        report["provenance"].update({
+            "idle_report_sha256": snapshot["idle_report"],
+            "idle_service_config_sha256": snapshot["idle_service_config"],
+        })
+        report["limitations"].append(
+            "Idle timing assumes the declared local configuration; remote timeout and exact lazy "
+            "cleanup are not independently attested."
+        )
+
+
     def _validate_output(self) -> None:
         """Keep publication fresh and separate from every selected source location."""
         destination = self.settings.output_dir
@@ -281,6 +338,10 @@ class ServiceAcceptanceReport:
                        replay.output_dir, lifecycle.output_dir)
         files = (self.config_path, self.settings.replay_config, self.settings.lifecycle_config,
                  replay.events_path)
+        if self.idle is not None:
+            assert self.settings.idle_config is not None
+            directories += (self.idle.settings.bundle_dir, self.idle.settings.output_dir)
+            files += (self.settings.idle_config, self.idle.settings.service_config)
         for source in (*directories, *files):
             protected = source.resolve()
             if resolved.is_relative_to(protected) or protected.is_relative_to(resolved):

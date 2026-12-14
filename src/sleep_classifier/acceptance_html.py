@@ -53,8 +53,10 @@ class ServiceAcceptanceHTML:
     def render(self) -> str:
         """Return escaped HTML without scripts, external assets, or live readiness claims."""
         bundle = self.report["bundle"]
-        sections = [self._overview(), self._bundle(), self._replay(), self._lifecycle(),
-                    self._provenance(), self._scope()]
+        sections = [self._overview(), self._bundle(), self._replay(), self._lifecycle()]
+        if "idle_expiry" in self.report:
+            sections.append(self._idle_expiry())
+        sections.extend((self._provenance(), self._scope()))
         return (
             '<!doctype html><html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -109,6 +111,9 @@ class ServiceAcceptanceHTML:
         cards += self._metric("Saved prediction records", replay["predicted_epochs"])
         cards += self._metric("Saved coverage skips", replay["skipped_epochs"])
         cards += self._metric("Passed lifecycle cases", lifecycle["completed_cases"])
+        if "idle_expiry" in self.report:
+            idle_cases = self.report["idle_expiry"]["completed_cases"]
+            cards += self._metric("Passed idle cases", idle_cases)
         return ('<section><span class="badge">Saved evidence verified</span>'
                 '<h2>Review summary</h2><p>This page describes completed local evidence. '
                 'It does not measure current readiness or authenticate the remote runtime.</p>'
@@ -172,6 +177,82 @@ class ServiceAcceptanceHTML:
                               ["Case", "Expected", "Recorded", "Result"], rows)
                 + '<p class="muted">Cancellation did not claim session completion. '
                 'Only the fresh recovery session supplied terminal integrity.</p></section>')
+
+
+    def _idle_expiry(self) -> str:
+        """Display strictly validated saved idle cases and the decisive response margin."""
+        idle = self.report["idle_expiry"]
+        timing = idle["timing"]
+        cutoff = min(timing["earliest_possible_refreshed_deadline_seconds"],
+                     timing["wrong_owner_request_start_seconds"]
+                     + timing["declared_idle_timeout_seconds"])
+        margin = cutoff - timing["expired_owner_response_end_seconds"]
+        values = [
+            ["Declared audit timeout", timing["declared_idle_timeout_seconds"]],
+            ["Wrong-owner request start", timing["wrong_owner_request_start_seconds"]],
+            ["Readiness response end", timing["post_idle_readiness_response_end_seconds"]],
+            ["Decisive request start", timing["expired_owner_request_start_seconds"]],
+            ["Decisive response end", timing["expired_owner_response_end_seconds"]],
+            ["Earliest possible refreshed deadline", cutoff],
+            ["Remaining final-response margin", margin],
+        ]
+        rows = [[str(label), f"{value:.6f} s"] for label, value in values]
+        cases = [[str(case["name"]), str(case["expected_status"]), str(case["actual_status"]),
+                  "Passed" if case["passed"] else "Failed"] for case in idle["cases"]]
+        content = self._idle_timeline(timing, cutoff, margin)
+        content += self._table("Relative wall-clock offsets from the accepted owner start",
+                               ["Observation", "Offset or duration"], rows)
+        content += self._table("Saved idle audit cases", ["Case", "Expected", "Recorded", "Result"],
+                               cases)
+        return ('<section><h2>Idle expiry and decisive response window</h2>'
+                '<p>This is the dedicated short-timeout audit profile. The result remains '
+                'conditional on that declared configuration.</p>' + content
+                + '<p class="muted">The timing record is version 1.1. A legacy readiness-only '
+                'flag is insufficient. No sensor events or prediction epochs were requested.</p>'
+                '</section>')
+
+
+    @staticmethod
+    def _idle_timeline(timing: dict[str, Any], cutoff: float, margin: float) -> str:
+        """Draw a static accessible timeline without scripts or external assets.
+
+        Args:
+            timing (dict[str, Any]): Verified finite saved timing values.
+            cutoff (float): Conservative earliest possible refreshed deadline.
+            margin (float): Strictly positive duration after the decisive response.
+        """
+        maximum = cutoff * 1.08
+        points = {
+            "wrong": 24 + 624 * timing["wrong_owner_request_start_seconds"] / maximum,
+            "idle": 24 + 624 * timing["declared_idle_timeout_seconds"] / maximum,
+            "response": 24 + 624 * timing["expired_owner_response_end_seconds"] / maximum,
+            "cutoff": 24 + 624 * cutoff / maximum,
+        }
+        wrong, idle, response, end = (
+            points[key] for key in ("wrong", "idle", "response", "cutoff")
+        )
+        return (
+            '<svg viewBox="0 0 672 160" role="img" aria-labelledby="idle-timeline-title" '
+            'style="display:block;width:100%;height:auto">'
+            '<title id="idle-timeline-title">Saved decisive response before the possible '
+            'refreshed deadline; times are relative to accepted owner start</title>'
+            '<line x1="24" y1="82" x2="648" y2="82" stroke="#b6c3d1" stroke-width="2"/>'
+            f'<line x1="{response:.3f}" y1="82" x2="{end:.3f}" y2="82" '
+            'stroke="#198754" stroke-width="7"/>'
+            f'<line x1="{idle:.3f}" y1="44" x2="{idle:.3f}" y2="100" '
+            'stroke="#6b7b90" stroke-dasharray="4 4"/>'
+            f'<circle cx="{wrong:.3f}" cy="82" r="5" fill="#2866a0"/>'
+            f'<circle cx="{response:.3f}" cy="82" r="6" fill="#198754"/>'
+            f'<line x1="{end:.3f}" y1="65" x2="{end:.3f}" y2="100" stroke="#17283e"/>'
+            '<g fill="#17283e" font-size="13">'
+            '<text x="24" y="115">Start</text>'
+            f'<text x="{wrong:.3f}" y="48" text-anchor="middle">Wrong owner</text>'
+            f'<text x="{idle:.3f}" y="122" text-anchor="middle">Declared idle</text>'
+            f'<text x="{response:.3f}" y="28" text-anchor="end">Decisive rejection</text>'
+            f'<text x="{end:.3f}" y="146" text-anchor="end">Possible refreshed deadline</text>'
+            f'<text x="648" y="55" text-anchor="end">{margin:.3f} s margin</text>'
+            '</g></svg>'
+        )
 
 
     def _provenance(self) -> str:

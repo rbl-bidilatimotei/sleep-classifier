@@ -344,3 +344,10 @@ The operator version-1.1 rerun remains opt-in in notebook 55.
 
 Reviewed: [notebook-55 operator response window](experiments/http-idle-response-operator-2026-12-14/README.md) passes with about half a second before the decisive cutoff.
 Next: include validated idle evidence in an optional acceptance-report extension while preserving the original page.
+
+Prepared: [acceptance page with complete idle evidence](acceptance-idle-evidence.md) in notebook 56.
+The optional idle configuration adds strict evidence validation and timing while preserving the original JSON and HTML.
+Next larger milestone: define bounded response-loss recovery before implementing any automatic retry.
+
+Verified: [offline acceptance with complete idle evidence](experiments/acceptance-idle-2026-12-14/README.md) passes with unchanged original JSON and HTML.
+The preview combines saved reports without live requests, model restoration, training, GPU use, or final-test observations.
