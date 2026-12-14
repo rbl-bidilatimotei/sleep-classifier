@@ -566,3 +566,6 @@ A fresh version-1.1 audit preserves the original observations, fixed model, and 
 
 Verified: [decisive response-window regression](docs/experiments/http-idle-response-window-2026-12-11/README.md) rejects the old late-request false pass and preserves timely expiry checks.
 The operator version-1.1 rerun remains opt-in in notebook 55.
+
+Reviewed: [notebook-55 operator response window](docs/experiments/http-idle-response-operator-2026-12-14/README.md) passes with about half a second before the decisive cutoff.
+Next: include validated idle evidence in an optional acceptance-report extension while preserving the original page.
