@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "mode": "operator_export_review",
+  "source_evidence_unchanged": true,
+  "notebook_errors": 0,
+  "model_restored_by_review": false,
+  "training_performed": false,
+  "gpu_used": false,
+  "test_observations_read": false,
+  "report_json_sha256": "14f338a17ca97c724c47ae1f293446ac03e967ed33745faf6733e609c7d474da",
+  "report_json_matches_preflight": true,
+  "index_html_sha256": "66e8ca16a5581248c8188a513b52da2ce4e5db5d925b54646716c223d33d6cf2",
+  "index_html_matches_preflight": true
+}
