@@ -354,3 +354,11 @@ The preview combines saved reports without live requests, model restoration, tra
 
 Reviewed: [notebook-56 operator publication](experiments/acceptance-idle-operator-2026-12-15/README.md) matches the offline preflight JSON and HTML exactly.
 Next: specify response-loss recovery and test controlled request and response loss before implementing a retry cache.
+
+Prepared: [response-loss recovery contract and fault controls](response-loss-recovery.md).
+Current-behavior tests expose accepted-reply loss without a model, live server, or external network.
+Next: implement the optional server receipt and its resource bounds. Keep clients unchanged until that behavior passes synthetic checks.
+Afterward, add the bounded client retry and a matching-runtime CPU operator audit.
+
+Verified: [response-loss fault controls](experiments/response-loss-contract-2026-12-15/README.md) pass 22 focused tests within the 937-test synthetic CI selection.
+These observations establish the current failure boundaries. The proposed recovery cache and client retries remain unimplemented.
