@@ -369,3 +369,10 @@ Next: add one bounded client retry with negotiation checks, exact-byte retention
 
 Verified: [optional server receipt checks](experiments/server-receipts-2026-12-15/README.md) pass 80 new tests within the 1,017-test synthetic CI selection.
 Actual random-weight CPU predictions replay without extra runner calls. Existing clients, the fixed model, and the final test remain unchanged.
+
+Prepared: [bounded client recovery](bounded-client-recovery.md) implements explicit negotiation, one exact-byte retry, and local deduplication.
+The client stops on unresolved outcomes without speculative cleanup. Existing replay and audit clients remain unchanged.
+Next: prepare a separate frozen CPU operator audit with matching source-runtime packaging, fresh evidence paths, and recovery counters.
+
+Verified: [bounded client recovery checks](experiments/client-recovery-2026-12-15/README.md) pass 112 new tests within the 1,129-test synthetic CI selection.
+Nine synthetic CPU fault cases recover exact replies without duplicate records or extra runner calls. The frozen-model operator audit remains separate.

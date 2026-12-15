@@ -1,4 +1,7 @@
 import json
+import time
+from collections.abc import Callable
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -21,6 +24,30 @@ class HTTPReplayError(Exception):
         super().__init__(code)
         self.code = code
         self.report_path = report_path
+
+
+class HTTPExchangeError(HTTPReplayError):
+    """Retain an observed status so malformed error replies cannot trigger recovery."""
+
+    def __init__(self, code: str, status_code: int | None) -> None:
+        """Keep only a safe code and the status received before response decoding failed.
+
+        Args:
+            code (str): Stable failure identifier without private request or response data.
+            status_code (int | None): Observed status, absent before response headers arrive.
+        """
+        super().__init__(code)
+        self.status_code = status_code
+
+
+@dataclass(frozen=True)
+class HTTPJSONReply:
+    """Expose bounded JSON and selected recovery metadata without private debug representations."""
+
+    status_code: int
+    decoded: Any = field(repr=False)
+    recovery_modes: tuple[str, ...] = field(default=(), repr=False)
+    replayed_flags: tuple[str, ...] = field(default=(), repr=False)
 
 
 class BoundedJSONTransport:
@@ -83,6 +110,53 @@ class BoundedJSONTransport:
             raise HTTPReplayError("http_transport_failed") from None
 
 
+    def request_bytes(
+        self, method: str, path: str, content: bytes | None = None,
+        headers: dict[str, str] | None = None, timeout_seconds: float | None = None,
+        read_deadline: float | None = None, clock: Callable[[], float] = time.monotonic,
+    ) -> HTTPJSONReply:
+        """Send exact bytes once and retain status plus bounded recovery metadata.
+
+        Args:
+            method (str): Caller-selected HTTP operation.
+            path (str): Fixed API path selected by the caller.
+            content (bytes | None): Previously serialized bytes, reused unchanged for recovery.
+            headers (dict[str, str] | None): Ownership and protocol headers held only in memory.
+            timeout_seconds (float | None): Per-phase timeout override, or the client default.
+            read_deadline (float | None): Optional original-send deadline checked between reads.
+            clock (Callable[[], float]): Clock sharing the deadline's monotonic reference.
+        """
+        status = None
+        options = {} if timeout_seconds is None else {"timeout": timeout_seconds}
+        try:
+            with self.client.stream(method, path, content=content, headers=headers,
+                                    follow_redirects=False, **options) as response:
+                status = response.status_code
+                self._validate_response_headers(response)
+                modes = self._recovery_header(response, "x-response-recovery")
+                flags = self._recovery_header(response, "x-response-replayed")
+                data = self._read_response(response, read_deadline, clock)
+                return HTTPJSONReply(status, self._decode_response(response, data), modes, flags)
+        except HTTPReplayError as error:
+            raise HTTPExchangeError(error.code, status) from None
+        except httpx.HTTPError:
+            raise HTTPExchangeError("http_transport_failed", status) from None
+
+
+    @staticmethod
+    def _recovery_header(response: httpx.Response, name: str) -> tuple[str, ...]:
+        """Keep a single small recovery field without interpreting its advertised capability.
+
+        Args:
+            response (httpx.Response): Open HTTP reply whose body remains bounded separately.
+            name (str): Known recovery metadata header.
+        """
+        values = response.headers.get_list(name)
+        if len(values) > 1 or any(len(value) > 32 for value in values):
+            raise HTTPReplayError("response_recovery_headers_invalid")
+        return tuple(values)
+
+
     @staticmethod
     def _validate_response_headers(response: httpx.Response) -> None:
         """Reject redirects and formats that could bypass bounded identity JSON decoding.
@@ -114,14 +188,23 @@ class BoundedJSONTransport:
             raise HTTPReplayError("response_json_invalid") from None
 
 
-    def _read_response(self, response: httpx.Response) -> bytearray:
+    def _read_response(
+        self, response: httpx.Response, deadline: float | None = None,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> bytearray:
         """Read at most the configured response bytes before JSON decoding.
 
         Args:
             response (httpx.Response): Identity-encoded streamed HTTP reply.
+            deadline (float | None): Optional original deadline for bounded client recovery.
+            clock (Callable[[], float]): Deadline clock, unused when no deadline is supplied.
         """
         data = bytearray()
+        if deadline is not None and clock() >= deadline:
+            raise HTTPReplayError("client_deadline_exceeded")
         for chunk in response.iter_bytes():
+            if deadline is not None and clock() >= deadline:
+                raise HTTPReplayError("client_deadline_exceeded")
             if len(data) + len(chunk) > self.max_response_bytes:
                 raise HTTPReplayError("response_too_large")
             data.extend(chunk)
