@@ -1,0 +1,37 @@
+{
+  "status": "passed",
+  "mode": "synthetic_opt_in_bounded_client_recovery",
+  "date": "2026-12-15",
+  "new_client_tests": 112,
+  "ci_allowlist": {
+    "tests": 1129,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "cpu_integration_scenarios": 9,
+  "original_events_per_integration_scenario": 76,
+  "http_requests_per_recovered_integration_scenario": 77,
+  "server_runner_calls_per_integration_scenario": 76,
+  "prediction_records_per_scenario": 2,
+  "skipped_epochs_per_scenario": 1,
+  "records_equal_direct_execution": true,
+  "extra_requests_per_recovered_event": 1,
+  "local_duplicate_calls_add_requests": false,
+  "legacy_replay_configs_reports_changed": false,
+  "server_implementation_changed": false,
+  "synthetic_cpu_inference_performed": true,
+  "fixed_model_loaded": false,
+  "training_performed": false,
+  "gpu_used": false,
+  "final_test_observations_read": false,
+  "external_http_requests": 0,
+  "source_sha256": {
+    "src/sleep_classifier/http_transport.py": "147828de2e488f7977fcaf4fbce12de3e693c1bc0f4474cba3b48e7bb79bf22a",
+    "src/sleep_classifier/recovering_session_client.py": "1fcd38735247949b7ac4c9e7575f9c686795b8f10e41b82845bc8169e1aad77a",
+    "tests/client_recovery_support.py": "4aa8c9a207c48a5b8ad39249e22de6ae862eb5a71ffbef3ac87ea79ca50dab4c",
+    "tests/test_recovering_session_client.py": "1a81ea6ca755b87c9e53f2083fea320d16f4b13e49f16a7dacdd70a46b6ee2a9",
+    "tests/test_client_recovery_integration.py": "d6c2ef558810b5c0ef529e3830c95d4261287e30e07cef350585bd73e1f2c5c9",
+    "tests/test_http_transport_recovery.py": "e703d9faeaf94698de6f5b703ce8ba0eb9397f8c44b145017c828ebd75cf86fb"
+  }
+}

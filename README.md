@@ -594,3 +594,10 @@ Existing clients remain unchanged. Next: implement bounded client recovery befor
 
 Verified: [optional server receipt checks](docs/experiments/server-receipts-2026-12-15/README.md) pass 80 new tests within the 1,017-test synthetic CI selection.
 Actual random-weight CPU predictions replay without extra runner calls. Existing clients, the fixed model, and the final test remain unchanged.
+
+Prepared: [bounded client recovery](docs/bounded-client-recovery.md) adds an opt-in client with one exact-byte retry and local record deduplication.
+Existing replay clients, YAML files, and reports keep their current behavior.
+Next: prepare a frozen CPU operator audit with matching source-runtime packaging and explicit recovery evidence.
+
+Verified: [bounded client recovery checks](docs/experiments/client-recovery-2026-12-15/README.md) pass 112 new tests within the 1,129-test synthetic CI selection.
+Nine synthetic CPU fault cases recover exact replies without duplicate records or extra runner calls. The frozen-model operator audit remains separate.

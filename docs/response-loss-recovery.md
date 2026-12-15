@@ -3,8 +3,9 @@
 Contract revision: 1, reviewed on 2026-12-15.
 
 This document defines the first bounded recovery feature.
-The [optional server receipt](server-receipts.md) is now implemented. Existing clients remain unchanged and do not negotiate recovery or retry automatically.
-Unnegotiated requests still reject duplicates. Client retry behavior below remains a separate, unimplemented milestone.
+The [optional server receipt](server-receipts.md) and [opt-in recovering client](bounded-client-recovery.md) are implemented.
+Existing replay and audit clients remain unchanged. Unnegotiated requests still reject duplicates.
+The new client requires explicit selection and a validated start acknowledgement before retrying an owned event.
 PR #57 supplied the legacy fault controls. They do not measure prediction quality or real-network reliability.
 
 ## The failure we need to handle
@@ -136,7 +137,7 @@ Clear the session and receipt, return a safe error, and retain no success claim.
 Do not roll back or reexecute model work to reconstruct the reply.
 The implementation must test allocation, serialization, and runner failures separately.
 
-### Future client behavior
+### Opt-in client behavior
 
 1. Keep one owned mutation in flight.
 2. Validate the start acknowledgement before enabling the negotiated recovery mode.
@@ -200,7 +201,7 @@ The server milestone tests negotiation, active and terminal replay, exact identi
 It also checks real random-weight CPU predictions against direct execution with repeated owned requests.
 See [server validation](server-receipts.md) for reproduction and interpretation limits.
 
-The future client must still demonstrate:
+The [bounded client tests](bounded-client-recovery.md) now check:
 
 - An older server without the acknowledgement header never triggers recovery
 - One in-flight mutation, one bounded retry, exact-byte reuse, and fixed client deadlines
@@ -212,8 +213,9 @@ The future client must still demonstrate:
 ## Delivery order
 
 PR #57 established the contract and legacy failure controls.
-The server receipt milestone adds optional bounded recovery with clients unchanged.
-Next, add the bounded client retry. Prepare a frozen CPU operator audit only after those client contracts pass.
+The server receipt milestone added optional bounded recovery with clients unchanged.
+The separate recovering client adds one bounded retry and local deduplication while retaining existing replay behavior.
+Next, prepare a frozen CPU operator audit with explicit recovery evidence and counters.
 Retain the matching source-runtime wheel for each operator audit. Do not weaken the bundle loader to run a newer service revision.
 Do not re-export a bundle or rebuild the fixed model as part of this contract review.
 

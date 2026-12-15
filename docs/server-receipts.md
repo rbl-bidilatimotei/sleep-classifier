@@ -125,6 +125,6 @@ Existing saved CPU service evidence remains historical evidence for its matching
 Do not use the older frozen bundle with a different source-runtime wheel by bypassing the loader guard.
 No bundle export, training, GPU operation, or final-test observation is part of this milestone.
 
-Next, add a separate bounded client retry which validates negotiation headers, preserves exact bytes, and deduplicates received records.
-That client must stop after one failed retry and must not guess sequences or send speculative cleanup.
-Only then prepare an opt-in frozen CPU operator audit with matching source-runtime packaging.
+The separate [bounded recovering client](bounded-client-recovery.md) now validates negotiation, preserves exact bytes, and deduplicates received records.
+It stops after one failed retry and never guesses sequences or sends speculative cleanup.
+Existing replay and audit clients remain unchanged. Next: an opt-in frozen CPU operator audit with matching source-runtime packaging.
