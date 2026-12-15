@@ -115,13 +115,14 @@ The instance owns one active session. Another start returns 409 until finish, ca
 Use exactly one Uvicorn worker and one instance. Multiple workers do not share session state.
 Concurrent mutations return 409 instead of queuing inference.
 The supplied commands cap Uvicorn concurrency. Per-body limits do not impose a complete slow-reader or connection-time policy.
-There is no automatic retry cache. A repeated sequence is rejected before state changes.
-If a successful response is lost, the server cannot reproduce it through this interface.
+Existing clients do not negotiate recovery. Their repeated sequences are rejected before state changes.
+If their successful response is lost, they cannot retrieve it through the unnegotiated interface.
 Cancel with the owner token and expected next sequence, or let the idle timeout expire before restarting.
 A lost start response can require idle expiry because the client did not receive its ownership token.
 
-The [response-loss recovery contract](response-loss-recovery.md) specifies a proposed optional owned-response receipt.
-Its fault tests characterize the current ambiguity. No response cache or automatic retry is enabled yet.
+The [optional server receipt](server-receipts.md) implements negotiated recovery under the [response-loss contract](response-loss-recovery.md).
+It requires explicit `X-Response-Recovery: owned-v1` negotiation. Existing clients and service configurations stay unchanged.
+No client retry is enabled yet. Synthetic tests validate this server feature; a matching-runtime operator audit remains separate.
 
 Idle expiry occurs on the next event, cancellation, or readiness check. No background cleanup timer runs.
 Successful events refresh activity after processing. Invalid requests do not extend ownership.

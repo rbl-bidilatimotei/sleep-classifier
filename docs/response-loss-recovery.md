@@ -1,11 +1,11 @@
 # Response-loss recovery contract
 
-Contract revision: 1, proposed on 2026-12-15.
+Contract revision: 1, reviewed on 2026-12-15.
 
-This document defines the first bounded recovery feature. It does not enable that feature.
-The current service rejects duplicates and has no response cache. The existing clients still make one request per operation.
-This PR adds controlled fault tests around the real HTTP routes and session service.
-The tests replace model execution with a recording fake. They do not measure prediction quality or network reliability.
+This document defines the first bounded recovery feature.
+The [optional server receipt](server-receipts.md) is now implemented. Existing clients remain unchanged and do not negotiate recovery or retry automatically.
+Unnegotiated requests still reject duplicates. Client retry behavior below remains a separate, unimplemented milestone.
+PR #57 supplied the legacy fault controls. They do not measure prediction quality or real-network reliability.
 
 ## The failure we need to handle
 
@@ -28,7 +28,7 @@ sequenceDiagram
 The client must not guess the next sequence. It must not infer completion from an absent session.
 The fault harness knows where it interrupted delivery. A normal client does not have that knowledge.
 
-## Observed behavior in this PR
+## Observed legacy behavior
 
 | Fault | Server state | Client observation | Current recovery limit |
 | --- | --- | --- | --- |
@@ -44,7 +44,7 @@ It closes an interrupted response and does not retry or cancel automatically.
 Rejected duplicate attempts do not extend idle time.
 An unknown owner receives no cached result or progress information.
 
-## Proposed first implementation
+## Server contract
 
 Scope the feature to one process, one worker, and the latest successful owned `POST /v1/events` operation.
 This includes sensors, watermarks, and finish. Start and `DELETE /v1/session` remain outside the replay guarantee.
@@ -52,7 +52,7 @@ Keep the raw-event schema, model bundle, causal features, and prediction rules u
 
 ### Explicit negotiation
 
-The proposed request header is `X-Response-Recovery: owned-v1`.
+The request header is `X-Response-Recovery: owned-v1`.
 The client sends it on start and subsequent owned events.
 The upgraded server echoes that exact header in successful opted-in replies.
 The client enables recovery only after it validates a successful start reply and the echoed mode.
@@ -60,15 +60,15 @@ An older server can ignore an unknown header. Missing acknowledgement therefore 
 An opted-in session requires the same mode on later requests. Mode changes must fail before mutation.
 Requests without negotiation retain the current behavior. No existing notebook enables retries through a dependency update.
 
-The header names are proposed wire fields, not deployed API capabilities.
-The next PR must implement and test negotiation before any client retries are enabled.
+The server implements these headers only for explicitly negotiated requests.
+This does not certify deployment of a matching source-runtime service or enable retries in existing clients.
 
 ### One bounded receipt
 
 A receipt is the saved successful HTTP reply plus the exact request identity that produced it.
 It is a process-local memory record, not a durable event log.
 
-| Property | Proposed bound or rule |
+| Property | Bound or rule |
 | --- | --- |
 | Capacity | One receipt per application instance |
 | Request bytes | At most 4,096 bytes and no more than the existing `max_line_bytes` |
@@ -136,7 +136,7 @@ Clear the session and receipt, return a safe error, and retain no success claim.
 Do not roll back or reexecute model work to reconstruct the reply.
 The implementation must test allocation, serialization, and runner failures separately.
 
-### Client behavior
+### Future client behavior
 
 1. Keep one owned mutation in flight.
 2. Validate the start acknowledgement before enabling the negotiated recovery mode.
@@ -188,31 +188,32 @@ The fixture forbids network transport, model loading, and runtime verification.
 | Terminal owner isolation | `test_lost_finish_owner_cannot_reach_a_replacement_session` |
 | Acceptance fault control | `test_fault_requires_real_acceptance_and_cannot_turn_a_rejection_into_loss` |
 
-These are current-behavior characterization tests. They do not prove that the proposed cache works.
-Tests which currently expect duplicate rejection will need explicit legacy and opted-in cases when recovery is implemented.
+These characterize unnegotiated behavior. They do not prove that server receipts work.
+Separate [server receipt tests](server-receipts.md) exercise the negotiated path without changing those legacy expectations.
 The harness lives under `tests/`. It cannot expose production fault switches or public debug routes.
 CI selects this file explicitly and uses no datasets or GPU.
 No notebook is needed for this deterministic contract milestone. The tests are the reproducible execution entry point.
 
-## Required implementation tests, not yet passed
+## Verification boundary
 
-- Negotiated and legacy behavior, including an older server without the acknowledgement header
-- Exact active and terminal receipt recovery without extra runner calls
-- Different body bytes, wrong token, changed mode, changed sequence, and cross-session isolation
-- Exact byte-cap boundaries and pre-mutation capacity rejection
-- Fixed receipt expiry, session expiry, and nonrefresh under replay and rejected requests
-- Replacement, cancellation, fresh start, terminal failure, reload, and restart invalidation
-- One in-flight client mutation, one bounded retry, exact-byte reuse, and client record deduplication
-- Loss during the original reply and during the replayed reply
-- Allocation and serialization failures, including unexpected failures after runner progress
-- Busy requests and finish-versus-new-start interleavings under the existing lock
-- No token or sensor data in errors, logs, receipts exported as evidence, or HTTP URLs
+The server milestone tests negotiation, active and terminal replay, exact identity, bounded storage, expiry, invalidation, failures, and lock ordering.
+It also checks real random-weight CPU predictions against direct execution with repeated owned requests.
+See [server validation](server-receipts.md) for reproduction and interpretation limits.
+
+The future client must still demonstrate:
+
+- An older server without the acknowledgement header never triggers recovery
+- One in-flight mutation, one bounded retry, exact-byte reuse, and fixed client deadlines
+- Client record deduplication and validated next sequences after recovered replies
+- A second delivery failure stops recovery without guessing progress or cleanup sequences
+- Lost start, cancellation, and explicit error responses never trigger automatic retries
+- No credential or sensor data enters errors, logs, URLs, or exported client evidence
 
 ## Delivery order
 
-This PR finishes the contract and current failure controls.
-The next PR should implement the optional server receipt with synthetic tests. Keep clients unchanged during that step.
-A later PR should add the bounded client retry and a frozen CPU operator audit.
+PR #57 established the contract and legacy failure controls.
+The server receipt milestone adds optional bounded recovery with clients unchanged.
+Next, add the bounded client retry. Prepare a frozen CPU operator audit only after those client contracts pass.
 Retain the matching source-runtime wheel for each operator audit. Do not weaken the bundle loader to run a newer service revision.
 Do not re-export a bundle or rebuild the fixed model as part of this contract review.
 
