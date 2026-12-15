@@ -72,6 +72,7 @@ jobs:
             tests/test_client_recovery_integration.py \
             tests/test_http_transport_recovery.py \
             tests/test_recovery_package.py \
+            tests/test_cpu_recovery_audit.py \
             tests/test_http_replay.py \
             tests/test_http_transport.py \
             tests/test_http_lifecycle_audit.py \
