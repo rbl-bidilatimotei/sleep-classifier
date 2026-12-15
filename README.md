@@ -601,3 +601,6 @@ Next: prepare a frozen CPU operator audit with matching source-runtime packaging
 
 Verified: [bounded client recovery checks](docs/experiments/client-recovery-2026-12-15/README.md) pass 112 new tests within the 1,129-test synthetic CI selection.
 Nine synthetic CPU fault cases recover exact replies without duplicate records or extra runner calls. The frozen-model operator audit remains separate.
+
+Started: [frozen CPU recovery audit](docs/frozen-cpu-recovery-audit.md) with a dedicated export configuration and offline bundle and wheel checks.
+The operator fault harness and evidence run remain pending.
