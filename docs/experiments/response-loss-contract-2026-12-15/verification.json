@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "mode": "synthetic_current_behavior_characterization",
+  "date": "2026-12-15",
+  "focused_fault_tests": 22,
+  "ci_allowlist": {
+    "tests": 937,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "contract_implementation": "proposed_not_implemented",
+  "production_source_changed": false,
+  "external_http_requests": 0,
+  "model_loaded": false,
+  "training_performed": false,
+  "gpu_used": false,
+  "test_observations_read": false,
+  "source_sha256": {
+    "tests/http_response_loss_support.py": "cd92db8526fe8b0b49dd17e9dac0890b3ce661644392ec32e0bcac03ba27afe9",
+    "tests/test_http_response_loss.py": "ea6b9be059d089a107354db99ab385dc59a51361b305d0173476c1292de725d1",
+    "docs/response-loss-recovery.md": "f3aaf3c23152cb0f70f74987886b05be3b3cfb400ae766c967c07863d1d3dcc4"
+  }
+}

@@ -120,6 +120,9 @@ If a successful response is lost, the server cannot reproduce it through this in
 Cancel with the owner token and expected next sequence, or let the idle timeout expire before restarting.
 A lost start response can require idle expiry because the client did not receive its ownership token.
 
+The [response-loss recovery contract](response-loss-recovery.md) specifies a proposed optional owned-response receipt.
+Its fault tests characterize the current ambiguity. No response cache or automatic retry is enabled yet.
+
 Idle expiry occurs on the next event, cancellation, or readiness check. No background cleanup timer runs.
 Successful events refresh activity after processing. Invalid requests do not extend ownership.
 The event budget includes start. After exhaustion, only finish or cancellation can release the session explicitly.
