@@ -362,3 +362,10 @@ Afterward, add the bounded client retry and a matching-runtime CPU operator audi
 
 Verified: [response-loss fault controls](experiments/response-loss-contract-2026-12-15/README.md) pass 22 focused tests within the 937-test synthetic CI selection.
 These observations establish the current failure boundaries. The proposed recovery cache and client retries remain unimplemented.
+
+Prepared: [optional server receipts](server-receipts.md) implement the reviewed server contract without changing clients.
+Exact owned retries reuse saved bytes. Legacy duplicate rejection, fixed model policy, and the final-test reservation remain unchanged.
+Next: add one bounded client retry with negotiation checks, exact-byte retention, and deduplication before an operator CPU audit.
+
+Verified: [optional server receipt checks](experiments/server-receipts-2026-12-15/README.md) pass 80 new tests within the 1,017-test synthetic CI selection.
+Actual random-weight CPU predictions replay without extra runner calls. Existing clients, the fixed model, and the final test remain unchanged.

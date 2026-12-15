@@ -587,3 +587,10 @@ The current service keeps its duplicate-rejection behavior; no retry or cache is
 
 Verified: [response-loss fault controls](docs/experiments/response-loss-contract-2026-12-15/README.md) pass 22 focused tests within the 937-test synthetic CI selection.
 These observations establish the current failure boundaries. The proposed recovery cache and client retries remain unimplemented.
+
+Prepared: [optional server receipts](docs/server-receipts.md) provide exact successful owned replies after explicit header negotiation.
+The synthetic checks cover storage bounds, expiry, terminal finish, failure cleanup, and concurrent request ordering.
+Existing clients remain unchanged. Next: implement bounded client recovery before a matching-runtime frozen CPU operator audit.
+
+Verified: [optional server receipt checks](docs/experiments/server-receipts-2026-12-15/README.md) pass 80 new tests within the 1,017-test synthetic CI selection.
+Actual random-weight CPU predictions replay without extra runner calls. Existing clients, the fixed model, and the final test remain unchanged.

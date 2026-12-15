@@ -65,6 +65,9 @@ jobs:
             tests/test_raw_session_cli.py \
             tests/test_http_service.py \
             tests/test_http_response_loss.py \
+            tests/test_server_receipts.py \
+            tests/test_http_receipts.py \
+            tests/test_http_receipts_inference.py \
             tests/test_http_replay.py \
             tests/test_http_transport.py \
             tests/test_http_lifecycle_audit.py \

@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Request
-from starlette.responses import JSONResponse
+from starlette.responses import JSONResponse, Response
 
 from sleep_classifier.api.dependencies import SessionControllerDep
 
@@ -7,7 +7,7 @@ router = APIRouter(prefix="/v1", tags=["sessions"])
 
 
 @router.post("/events")
-async def submit_event(request: Request, controller: SessionControllerDep) -> JSONResponse:
+async def submit_event(request: Request, controller: SessionControllerDep) -> Response:
     """Submit one owned, sequenced event through the bounded decoder.
 
     Args:

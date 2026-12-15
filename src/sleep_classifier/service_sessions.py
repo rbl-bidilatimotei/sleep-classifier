@@ -8,7 +8,15 @@ from pathlib import Path
 from typing import Any
 
 from sleep_classifier.bundle_loader import EvaluationBundle
+from sleep_classifier.bundle_validation import strict_json_loads
 from sleep_classifier.raw_session_runner import RawSessionRunner
+from sleep_classifier.server_receipts import (
+    MAX_REQUEST_BYTES,
+    RECEIPT_SECONDS,
+    ReceiptReply,
+    ReplyReservation,
+    ServerReceipt,
+)
 from sleep_classifier.service_config import ServiceConfig
 from sleep_classifier.session_protocol import validate_event
 from sleep_classifier.streaming_inference import StreamingEpochPredictor
@@ -40,6 +48,7 @@ class _Session:
     next_sequence: int
     accepted_events: int
     last_activity: float
+    recovery: bool = False
 
 
 class SessionService:
@@ -63,6 +72,7 @@ class SessionService:
         self._lock = threading.Lock()
         self._bundle: EvaluationBundle | None = None
         self._session: _Session | None = None
+        self._receipt: ServerReceipt | None = None
         self._unready_reason: str | None = "no_bundle"
 
 
@@ -70,6 +80,7 @@ class SessionService:
         """Load the configured bundle once and require its validated device without fallback."""
         with self._lock:
             self._session = None
+            self._receipt = None
             self._bundle = None
             if self._settings.bundle_dir is None:
                 self._unready_reason = "no_bundle"
@@ -96,6 +107,7 @@ class SessionService:
         """Release the active session and bundle after in-flight inference returns."""
         with self._lock:
             self._session = None
+            self._receipt = None
             self._bundle = None
             self._unready_reason = "no_bundle"
 
@@ -132,9 +144,137 @@ class SessionService:
                 if token is not None or sequence != 0:
                     raise ServiceError(409, "invalid_start")
                 return self._start(event)
+            if self._session is not None and self._session.recovery:
+                self._owner(token, sequence)
+                raise ServiceError(409, "recovery_mode_required")
             return self._advance(event, token, sequence)
         finally:
             self._lock.release()
+
+
+    def submit_recoverable(
+        self, event: dict[str, Any], token: str | None, sequence: int, body: bytes,
+    ) -> ReceiptReply:
+        """Accept an explicitly opted-in request or replay its exact retained successful reply.
+
+        Args:
+            event (dict[str, Any]): Decoded version-one raw event.
+            token (str | None): Owner token, absent only on start.
+            sequence (int): Original event sequence selected by the caller.
+            body (bytes): Exact bounded JSON bytes for POST /v1/events in owned-v1 mode.
+        """
+        if not self._lock.acquire(blocking=False):
+            raise ServiceError(409, "session_busy")
+        try:
+            self._expire()
+            if self._bundle is None:
+                raise ServiceError(503, "not_ready")
+            self._validate_submission(event, token, sequence)
+            event = self._validate_recovery_body(event, body)
+            if event["type"] == "start":
+                return self._start_recoverable(event, token, sequence)
+            receipt = self._receipt
+            if receipt is not None and receipt.matches(token, sequence, body):
+                assert receipt.reply is not None
+                return ReceiptReply(receipt.reply.body, replayed=True)
+            session = self._owner(token, sequence)
+            if not session.recovery:
+                raise ServiceError(409, "recovery_mode_mismatch")
+            return self._advance_recoverable(event, session, sequence, body)
+        finally:
+            self._lock.release()
+
+
+    def _validate_recovery_body(self, event: dict[str, Any], body: bytes) -> dict[str, Any]:
+        """Bind the decoded event to exact limited bytes even for direct Python callers.
+
+        Args:
+            event (dict[str, Any]): Validated input event selected for mutation.
+            body (bytes): Original identity-encoded JSON bytes.
+        """
+        if (type(body) is not bytes
+                or len(body) > min(MAX_REQUEST_BYTES, self._settings.max_line_bytes)):
+            raise ServiceError(413, "recovery_request_too_large")
+        try:
+            decoded = strict_json_loads(body.decode("utf-8"))
+            validate_event(decoded)
+            if decoded != event:
+                raise ValueError("Event differs from request bytes")
+            return decoded
+        except (ValueError, UnicodeError, RecursionError):
+            raise ServiceError(422, "invalid_event") from None
+
+
+    def _reserve_reply(self, event: dict[str, Any]) -> ReplyReservation:
+        """Reserve the operation's worst-case v1 output capacity before mutation.
+
+        Args:
+            event (dict[str, Any]): Validated event whose output count must fit.
+        """
+        kind = event["type"]
+        count = 1 if kind == "start" else 0
+        if kind in {"watermark", "finish"}:
+            count = self._settings.max_epochs_per_event + int(kind == "finish")
+        try:
+            return ReplyReservation(count)
+        except (ValueError, MemoryError):
+            raise ServiceError(429, "recovery_capacity_unavailable") from None
+
+
+    def _start_recoverable(
+        self, event: dict[str, Any], token: str | None, sequence: int,
+    ) -> ReceiptReply:
+        """Negotiate a fresh owner without retaining a replayable start receipt.
+
+        Args:
+            event (dict[str, Any]): Validated start event.
+            token (str | None): Must be absent for start.
+            sequence (int): Must be zero for start.
+        """
+        if token is not None or sequence != 0:
+            raise ServiceError(409, "invalid_start")
+        if self._session is not None:
+            raise ServiceError(409, "session_active")
+        reservation = self._reserve_reply(event)
+        try:
+            response = self._start(event)
+            assert self._session is not None
+            self._session.recovery = True
+            return reservation.encode(response)
+        except Exception:
+            self._session = None
+            self._receipt = None
+            raise ServiceError(500, "session_failed") from None
+
+
+    def _advance_recoverable(
+        self, event: dict[str, Any], session: _Session, sequence: int, body: bytes,
+    ) -> ReceiptReply:
+        """Commit one bounded receipt under the same lock as its successful runner operation.
+
+        Args:
+            event (dict[str, Any]): Validated owned event.
+            session (_Session): Acknowledged owner with the requested next sequence.
+            sequence (int): Original event sequence retained with the reply.
+            body (bytes): Exact original bounded request bytes.
+        """
+        reservation = self._reserve_reply(event)
+        try:
+            receipt = ServerReceipt(session.token, sequence, body)
+        except MemoryError:
+            raise ServiceError(429, "recovery_capacity_unavailable") from None
+        try:
+            response = self._advance(event, session.token, sequence)
+            receipt.reply = reservation.encode(response)
+            receipt.deadline = session.last_activity + RECEIPT_SECONDS
+            self._receipt = receipt
+            return receipt.reply
+        except ServiceError:
+            raise
+        except Exception:
+            self._session = None
+            self._receipt = None
+            raise ServiceError(500, "session_failed") from None
 
 
     def cancel(self, token: str | None, sequence: int) -> dict[str, Any]:
@@ -153,6 +293,7 @@ class SessionService:
             self._validate_headers(token, sequence)
             self._owner(token, sequence)
             self._session = None
+            self._receipt = None
             return {"status": "cancelled"}
         finally:
             self._lock.release()
@@ -195,7 +336,10 @@ class SessionService:
                 and self._clock() - self._session.last_activity
                 >= self._settings.idle_timeout_seconds):
             self._session = None
+            self._receipt = None
             LOGGER.info("Idle session expired")
+        if self._receipt is not None and self._clock() >= self._receipt.deadline:
+            self._receipt = None
 
 
     def _start(self, event: dict[str, Any]) -> dict[str, Any]:
@@ -208,18 +352,22 @@ class SessionService:
             raise ServiceError(409, "session_active")
         # The caller's start headers are checked before this method is entered
         assert self._bundle is not None
-        runner = RawSessionRunner(
-            self._bundle, max_buffered_events=self._settings.max_buffered_events,
-            max_epochs_per_event=self._settings.max_epochs_per_event,
-        )
         try:
+            runner = RawSessionRunner(
+                self._bundle, max_buffered_events=self._settings.max_buffered_events,
+                max_epochs_per_event=self._settings.max_epochs_per_event,
+            )
             records = runner.handle(event)
+            token = secrets.token_urlsafe(32)
+            session = _Session(runner, token, 1, 1, self._clock())
+            response = {"session_token": token, "next_sequence": 1, "records": records}
         except Exception:
+            self._session = None
+            self._receipt = None
             raise ServiceError(500, "session_failed") from None
-        token = secrets.token_urlsafe(32)
-        session = _Session(runner, token, 1, 1, self._clock())
         self._session = session
-        return {"session_token": token, "next_sequence": 1, "records": records}
+        self._receipt = None
+        return response
 
 
     def _advance(
@@ -241,12 +389,14 @@ class SessionService:
         except Exception as error:
             if session.runner.status()["phase"] == "failed":
                 self._session = None
+                self._receipt = None
                 raise ServiceError(500, "session_failed") from None
             if isinstance(error, BufferError):
                 raise ServiceError(429, "buffer_limit") from None
             if isinstance(error, ValueError):
                 raise ServiceError(422, "event_rejected") from None
             self._session = None
+            self._receipt = None
             raise ServiceError(500, "session_failed") from None
         session.accepted_events += 1
         session.next_sequence += 1
