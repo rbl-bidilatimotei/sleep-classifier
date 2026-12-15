@@ -576,3 +576,6 @@ Next larger milestone: define bounded response-loss recovery before implementing
 
 Verified: [offline acceptance with complete idle evidence](docs/experiments/acceptance-idle-2026-12-14/README.md) passes with unchanged original JSON and HTML.
 The preview combines saved reports without live requests, model restoration, training, GPU use, or final-test observations.
+
+Reviewed: [notebook-56 operator publication](docs/experiments/acceptance-idle-operator-2026-12-15/README.md) matches the offline preflight JSON and HTML exactly.
+Next: specify response-loss recovery and test controlled request and response loss before implementing a retry cache.
