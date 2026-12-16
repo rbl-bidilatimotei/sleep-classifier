@@ -610,3 +610,6 @@ Reviewed: [notebook-60 operator recovery audit](docs/experiments/cpu-recovery-op
 The saved run retains the matching CPU package identity and fixed checkpoint.
 
 [Offline acceptance with recovery evidence](docs/acceptance-recovery-evidence.md) adds the verified notebook-60 result and its audited CPU runtime.
+
+[Offline acceptance handoff](docs/offline-acceptance-handoff.md) exports verified JSON and HTML with a checksum manifest.
+A clean checkout can verify the package with standard Python.

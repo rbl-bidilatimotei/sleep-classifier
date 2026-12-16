@@ -10,6 +10,7 @@ from typing import Any
 
 import yaml
 
+from sleep_classifier.acceptance_handoff import write_manifest
 from sleep_classifier.acceptance_html import ServiceAcceptanceHTML
 from sleep_classifier.bundle_loader import inspect_bundle
 from sleep_classifier.bundle_publication import publish_directory
@@ -152,12 +153,17 @@ class ServiceAcceptanceReport:
             raise ValueError("Saved service acceptance evidence is invalid") from None
 
 
-    def run(self) -> Path:
-        """Publish verified JSON and escaped HTML together without replacing existing output."""
-        self._validate_output()
+    def run(self, *, handoff: bool = False, output_dir: Path | None = None) -> Path:
+        """Publish fresh verified JSON and escaped HTML with an optional checksum manifest.
+
+        Args:
+            handoff (bool): Include a checksum manifest in the same atomic publication.
+            output_dir (Path | None): Fresh destination override for this publication.
+        """
+        destination = self.settings.output_dir if output_dir is None else output_dir.absolute()
+        self._validate_output(destination)
         report, snapshot = self._build_snapshot()
         rendered = ServiceAcceptanceHTML(report).render()
-        destination = self.settings.output_dir
         destination.parent.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(prefix=".service-acceptance-", dir=destination.parent) as tmp:
             staging = Path(tmp)
@@ -165,6 +171,8 @@ class ServiceAcceptanceReport:
                 json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8",
             )
             (staging / "index.html").write_text(rendered, encoding="utf-8")
+            if handoff:
+                write_manifest(staging)
             self._assert_sources_unchanged(snapshot)
             _reject_symlinks(destination)
             publish_directory(staging, destination)
@@ -343,9 +351,12 @@ class ServiceAcceptanceReport:
         )
 
 
-    def _validate_output(self) -> None:
-        """Keep publication fresh and separate from every selected source location."""
-        destination = self.settings.output_dir
+    def _validate_output(self, destination: Path) -> None:
+        """Keep publication fresh and separate from every selected source location.
+
+        Args:
+            destination (Path): Selected publication directory before symlink resolution.
+        """
         _reject_symlinks(destination)
         if destination.exists():
             raise FileExistsError("Acceptance report output exists; choose a fresh directory")
@@ -376,11 +387,14 @@ def main(argv: list[str] | None = None) -> None:
     """
     parser = argparse.ArgumentParser(description="Build an offline service acceptance report")
     parser.add_argument("--config", type=Path, required=True)
+    parser.add_argument("--handoff", action="store_true")
+    parser.add_argument("--output", type=Path)
     parser.add_argument("--run", action="store_true", required=True)
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
     try:
-        report = ServiceAcceptanceReport(args.config).run()
+        experiment = ServiceAcceptanceReport(args.config)
+        report = experiment.run(handoff=args.handoff, output_dir=args.output)
     except (ValueError, OSError):
         LOGGER.error("Service acceptance report failed; preserve the selected evidence")
         raise SystemExit(1) from None
