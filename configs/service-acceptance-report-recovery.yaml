@@ -1,0 +1,5 @@
+replay_config: http-session-replay.yaml
+lifecycle_config: http-lifecycle-audit.yaml
+idle_config: http-idle-response-window.yaml
+recovery_report: ../docs/experiments/cpu-recovery-operator-2026-12-16/report.json
+output_dir: ../artifacts/service-acceptance-report-recovery/run-01

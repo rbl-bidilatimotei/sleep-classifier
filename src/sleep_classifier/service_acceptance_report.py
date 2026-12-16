@@ -15,6 +15,7 @@ from sleep_classifier.bundle_loader import inspect_bundle
 from sleep_classifier.bundle_publication import publish_directory
 from sleep_classifier.http_idle_evidence import HTTPIdleEvidence
 from sleep_classifier.http_lifecycle_evidence import HTTPLifecycleEvidence
+from sleep_classifier.http_recovery_evidence import verify_recovery
 from sleep_classifier.http_replay_evidence import HTTPReplayEvidence
 
 LOGGER = logging.getLogger(__name__)
@@ -81,6 +82,7 @@ class ServiceAcceptanceConfig:
     lifecycle_config: Path
     output_dir: Path
     idle_config: Path | None = None
+    recovery_report: Path | None = None
 
     @classmethod
     def load(cls, path: Path) -> "ServiceAcceptanceConfig":
@@ -101,7 +103,7 @@ class ServiceAcceptanceConfig:
             raise ValueError("Acceptance configuration is invalid") from None
         required = {"replay_config", "lifecycle_config", "output_dir"}
         if (type(settings) is not dict or not required <= settings.keys()
-                or settings.keys() - required - {"idle_config"}):
+                or settings.keys() - required - {"idle_config", "recovery_report"}):
             raise ValueError("Acceptance configuration requires the documented paths only")
         for name, value in settings.items():
             if type(value) is not str or not value.strip():
@@ -183,6 +185,17 @@ class ServiceAcceptanceReport:
         report = self._compose(manifest, replay, lifecycle, before)
         if idle is not None:
             self._include_idle_evidence(report, idle, before)
+        if self.settings.recovery_report is not None:
+            report["response_loss_recovery"] = verify_recovery(
+                self.settings.recovery_report, manifest, replay, self.replay.settings,
+            )
+            report["schema_version"] = "1.2.0"
+            for name in ("recovery_report", "recovery_review"):
+                report["provenance"][f"{name}_sha256"] = before[name]
+            report["limitations"].append(
+                "Recovery covers one controlled prediction-reply loss. Package identity comes "
+                "from the archived operator review and the recovery runtime is listed separately."
+            )
         self._assert_sources_unchanged(before)
         return report, before
 
@@ -210,6 +223,10 @@ class ServiceAcceptanceReport:
                 "idle_service_config": (self.idle.settings.service_config, 65536),
                 "idle_report": (self.idle.settings.output_dir / "report.json", 65536),
             })
+        if self.settings.recovery_report is not None:
+            path = self.settings.recovery_report
+            sources.update(recovery_report=(path, 65536),
+                           recovery_review=(path.with_name("verification.json"), 65536))
         snapshot = {name: _bounded_digest(path, limit) for name, (path, limit) in sources.items()}
         if any(snapshot[key] != value for key, value in self._configuration_digests.items()):
             raise ValueError("Acceptance configuration changed after selection")
@@ -342,6 +359,9 @@ class ServiceAcceptanceReport:
             assert self.settings.idle_config is not None
             directories += (self.idle.settings.bundle_dir, self.idle.settings.output_dir)
             files += (self.settings.idle_config, self.idle.settings.service_config)
+        if self.settings.recovery_report is not None:
+            path = self.settings.recovery_report
+            files += (path, path.with_name("verification.json"))
         for source in (*directories, *files):
             protected = source.resolve()
             if resolved.is_relative_to(protected) or protected.is_relative_to(resolved):
