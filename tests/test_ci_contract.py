@@ -196,7 +196,8 @@ def test_workflow_uses_one_bounded_cpu_job_and_explicit_synthetic_tests() -> Non
         "tests/test_server_receipts.py", "tests/test_http_receipts.py",
         "tests/test_http_receipts_inference.py",
         "tests/test_recovering_session_client.py", "tests/test_client_recovery_integration.py",
-        "tests/test_http_transport_recovery.py",
+        "tests/test_http_transport_recovery.py", "tests/test_recovery_package.py",
+        "tests/test_cpu_recovery_audit.py",
     }
     assert "test ! -e data" in tests and "test ! -e artifacts" in tests
     docker_steps = [step for step in job["steps"] if "docker " in step.get("run", "")]
