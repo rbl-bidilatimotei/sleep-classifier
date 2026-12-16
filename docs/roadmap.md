@@ -383,3 +383,5 @@ Synthetic CPU tests validate the observer through the actual API.
 
 Reviewed: [notebook-60 operator recovery audit](experiments/cpu-recovery-operator-2026-12-16/README.md) passes with one exact retry and identical ordered records.
 The saved run retains the matching CPU package identity and fixed checkpoint.
+
+[Offline acceptance with recovery evidence](acceptance-recovery-evidence.md) adds the verified notebook-60 result and its audited CPU runtime.

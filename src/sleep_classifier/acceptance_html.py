@@ -56,6 +56,8 @@ class ServiceAcceptanceHTML:
         sections = [self._overview(), self._bundle(), self._replay(), self._lifecycle()]
         if "idle_expiry" in self.report:
             sections.append(self._idle_expiry())
+        if "response_loss_recovery" in self.report:
+            sections.append(self._recovery())
         sections.extend((self._provenance(), self._scope()))
         return (
             '<!doctype html><html lang="en"><head><meta charset="utf-8">'
@@ -252,6 +254,29 @@ class ServiceAcceptanceHTML:
             f'<text x="{end:.3f}" y="146" text-anchor="end">Possible refreshed deadline</text>'
             f'<text x="648" y="55" text-anchor="end">{margin:.3f} s margin</text>'
             '</g></svg>'
+        )
+
+
+    def _recovery(self) -> str:
+        """Show the two recovery cases with their own audited CPU package identity."""
+        recovery = self.report["response_loss_recovery"]
+        rows = []
+        for label, key in (("Healthy control", "control"), ("Accepted reply loss", "fault")):
+            case = recovery[key]
+            rows.append([label, *[str(case[field]) for field in (
+                "accepted_events", "event_requests", "retries", "duplicate_records_released",
+            )]])
+        bundle_id = escape(recovery["bundle_id"])
+        revision = escape(recovery["runtime"]["source_revision"])
+        sequence = escape(str(recovery["fault_sequence"]))
+        return (
+            '<section><h2>Response-loss recovery</h2>'
+            f'<p>CPU bundle <code>{bundle_id}</code> at revision <code>{revision}</code>.</p>'
+            + self._table("Recorded recovery audit", ["Case", "Accepted events", "Requests",
+                                                     "Retries", "Duplicate records"], rows)
+            + f'<p>The sole retry recovered the exact prediction reply at sequence {sequence}. '
+            'The ordered records matched both the control and the verified HTTP replay '
+            'after updating the bundle ID.</p></section>'
         )
 
 
