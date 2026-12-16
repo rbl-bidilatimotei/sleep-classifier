@@ -379,4 +379,7 @@ Nine synthetic CPU fault cases recover exact replies without duplicate records o
 
 Prepared: [frozen CPU recovery audit](frozen-cpu-recovery-audit.md) in notebook 60.
 The operator can verify the matching package, start the dedicated CPU service, and run a healthy control and one lost-reply case.
-Synthetic CPU tests validate the observer through the actual API. The frozen operator run remains pending.
+Synthetic CPU tests validate the observer through the actual API.
+
+Reviewed: [notebook-60 operator recovery audit](experiments/cpu-recovery-operator-2026-12-16/README.md) passes with one exact retry and identical ordered records.
+The saved run retains the matching CPU package identity and fixed checkpoint.

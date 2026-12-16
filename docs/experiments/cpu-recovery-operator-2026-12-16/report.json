@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "status": "passed",
+  "scope": "loopback_response_loss_recovery",
+  "fault_sequence": 35,
+  "control": {
+    "accepted_events": 76,
+    "event_requests": 76,
+    "retries": 0,
+    "exact_receipt_recovered": false,
+    "duplicate_records_released": 0
+  },
+  "fault": {
+    "accepted_events": 76,
+    "event_requests": 77,
+    "retries": 1,
+    "exact_receipt_recovered": true,
+    "duplicate_records_released": 0
+  },
+  "records_match": true,
+  "records_sha256": "2716ffb99f42894b17061289b34bedf075acfd41675999d53eeb1fa19dc7d87a",
+  "inputs_sha256": "e261f42f9692e4b632ddcf27c0252306586e0bed855733ab443b34aa7773a43e",
+  "predicted_epochs": 2,
+  "skipped_epochs": 1,
+  "server_reported_integrity": {
+    "state_sha256": "97e3a12dc04ea5490e3f2b6aca243e2be8c809ebd0af6988d267f24108acee9d",
+    "evaluation_mode": true,
+    "gradients_created": false,
+    "weights_unchanged": true
+  },
+  "package_preflight": {
+    "status": "passed",
+    "scope": "offline_package_preflight",
+    "bundle_id": "motion-seed42-fold01-cpu-recovery-v1.1",
+    "checkpoint_sha256": "f85ed360769ffb1f6a11919d6972f80456a18112b3a30ea9d812b02a652f55c4",
+    "source_checkpoint_sha256": "80b8a1f3c42b3ea1c58a82af9234fdae0790d0f4b86c8814ceb13269ac9d535c",
+    "environment_lock_sha256": "ec7996f8c9fed41810f547620e79474da94af93e89b3680760a5a1168391dce6",
+    "wheel_sha256": "76d435da1956b6a31f82501df8229c4c13f794088c5116dfdff6f6d01ff69bba",
+    "wheel": {
+      "status": "passed",
+      "source_revision": "3e274662d0e21d117b3eb615552d657c7d839390",
+      "project_version": "0.1.0",
+      "packaged_schemas": 6,
+      "entries": 107,
+      "dataset_payloads": false,
+      "model_payloads": false
+    }
+  },
+  "expected_runtime": {
+    "source_revision": "3e274662d0e21d117b3eb615552d657c7d839390",
+    "project_version": "0.1.0",
+    "python_requires": ">=3.11,<3.13",
+    "validated_device": "cpu"
+  }
+}

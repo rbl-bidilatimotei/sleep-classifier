@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "mode": "offline_operator_evidence_review",
+  "report_sha256": "b98fb255284fdacb9c38b249aaaa54e5b20212e31132e7b523e67efe03e4a7bf",
+  "package_preflight_matches": true,
+  "deployment_manifest_matches": true,
+  "synthetic_input_digest_matches": true,
+  "historical_records_match_after_bundle_id_only": true,
+  "historical_state_digest_matches": true,
+  "saved_notebook_errors": 0,
+  "native_cpu_export": {
+    "manifest_sha256": "7df3fcd50714c9460562001a8e714098619ccfe8533287f2f05e4240a9ebf2c0",
+    "validation_epochs": 4587,
+    "maximum_probability_difference": 1.0728836059570312e-06,
+    "prediction_disagreements": 0,
+    "training_performed": false,
+    "test_observations_read": false
+  }
+}
