@@ -82,6 +82,7 @@ jobs:
             tests/test_http_recovery_evidence.py \
             tests/test_acceptance_handoff.py \
             tests/test_acceptance_handoff_archive.py \
+            tests/test_acceptance_zip_export.py \
             tests/test_acceptance_idle_html.py \
             tests/test_http_idle_response_window.py \
             tests/test_http_idle_response_notebook.py \

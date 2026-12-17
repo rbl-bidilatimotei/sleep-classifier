@@ -10,7 +10,7 @@ from typing import Any
 
 import yaml
 
-from sleep_classifier.acceptance_handoff import write_manifest
+from sleep_classifier.acceptance_handoff import pack_handoff, write_manifest
 from sleep_classifier.acceptance_html import ServiceAcceptanceHTML
 from sleep_classifier.bundle_loader import inspect_bundle
 from sleep_classifier.bundle_publication import publish_directory
@@ -177,6 +177,21 @@ class ServiceAcceptanceReport:
             _reject_symlinks(destination)
             publish_directory(staging, destination)
         return destination / "report.json"
+
+
+    def run_zip(self, destination: Path) -> tuple[Path, str]:
+        """Publish a verified acceptance ZIP and return its manifest digest.
+
+        Args:
+            destination (Path): Fresh archive path outside the selected source evidence.
+        """
+        destination = destination.absolute()
+        self._validate_output(destination)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(prefix=".acceptance-export-", dir=destination.parent) as tmp:
+            report = self.run(handoff=True, output_dir=Path(tmp) / "handoff")
+            digest = pack_handoff(report.parent, destination)
+        return destination, digest
 
 
     def _build_snapshot(self) -> tuple[dict[str, Any], dict[str, str]]:
@@ -387,13 +402,22 @@ def main(argv: list[str] | None = None) -> None:
     """
     parser = argparse.ArgumentParser(description="Build an offline service acceptance report")
     parser.add_argument("--config", type=Path, required=True)
-    parser.add_argument("--handoff", action="store_true")
+    format_flags = parser.add_mutually_exclusive_group()
+    format_flags.add_argument("--handoff", action="store_true")
+    format_flags.add_argument("--handoff-zip", type=Path, metavar="DESTINATION")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--run", action="store_true", required=True)
     args = parser.parse_args(argv)
+    if args.handoff_zip is not None and args.output is not None:
+        parser.error("--handoff-zip selects its own destination")
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
     try:
         experiment = ServiceAcceptanceReport(args.config)
+        if args.handoff_zip is not None:
+            archive, digest = experiment.run_zip(args.handoff_zip)
+            LOGGER.info("Offline acceptance ZIP saved to %s", archive)
+            LOGGER.info("Manifest SHA-256 %s", digest)
+            return
         report = experiment.run(handoff=args.handoff, output_dir=args.output)
     except (ValueError, OSError):
         LOGGER.error("Service acceptance report failed; preserve the selected evidence")
