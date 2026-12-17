@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "artifact": {
+    "filename": "acceptance-c3237c9.zip",
+    "size_bytes": 22422,
+    "sha256": "4b658e7e8b5b31e7394796476242deb017702347431dd16ac6df5ffb16499e69",
+    "manifest_sha256": "82042464d91bfb0462fe35d29bd6bc2d55d4214d3f73e27c75d490b4bc978638"
+  },
+  "export_source_revision": "c3237c9aedd2f48680ffb2b0a73175571b1f8826",
+  "acceptance_report_schema_version": "1.2.0",
+  "accepted_checkpoint_sha256": "f85ed360769ffb1f6a11919d6972f80456a18112b3a30ea9d812b02a652f55c4",
+  "baseline": {
+    "bundle_id": "motion-seed42-fold01-cpu-v1.1",
+    "runtime_source_revision": "754533ad9492284e3cf9effe7079dd6628893066",
+    "manifest_sha256": "2676330731b94a043170699490cd81a73e0765528a306b58e84136f6b8649f5f"
+  },
+  "recovery": {
+    "bundle_id": "motion-seed42-fold01-cpu-recovery-v1.1",
+    "runtime_source_revision": "3e274662d0e21d117b3eb615552d657c7d839390",
+    "wheel_sha256": "76d435da1956b6a31f82501df8229c4c13f794088c5116dfdff6f6d01ff69bba"
+  },
+  "source_sha256": {
+    "expected_manifest_sha256": "2676330731b94a043170699490cd81a73e0765528a306b58e84136f6b8649f5f",
+    "replay_report_sha256": "a8a40c91feadf599f38e24ce0bf5c488d02bb8acb26561436d5f699e6616ebdc",
+    "replay_responses_sha256": "a3c0009401e6ef169677671725a9167c688e6e6a0780a08d14f473dcaf8ed040",
+    "lifecycle_report_sha256": "074bb23f469156c47cc8adf46cf9e34c662a43f37a31a7822907dedc03dffdfd",
+    "idle_report_sha256": "18eb9ab3f700c9d81cae55ed8ff978d936f39d164ee2ccb32d4fe46eaa1cb20b",
+    "idle_service_config_sha256": "f4d5f09522940738c5d50fe7dbff5bbc29e8d5d0d9f09d29e61a4297b4c18aa5",
+    "recovery_report_sha256": "b98fb255284fdacb9c38b249aaaa54e5b20212e31132e7b523e67efe03e4a7bf",
+    "recovery_review_sha256": "f701b498fcb55bd6d26c625d274fdb61b7b5416cf27ad5a1920310b26a2c2a19"
+  },
+  "verification": {
+    "clean_checkout_revision": "c3237c9aedd2f48680ffb2b0a73175571b1f8826",
+    "python_site_packages_enabled": false,
+    "archive_digest_matches": true,
+    "manifest_digest_matches": true,
+    "matches_reviewed_two_step_export": true
+  }
+}
