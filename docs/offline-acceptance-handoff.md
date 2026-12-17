@@ -9,7 +9,23 @@ It contains exactly three files.
 | `index.html` | Static acceptance page |
 | `checksums.json` | Versioned SHA-256 digests and byte counts for both payloads |
 
-## Export
+## Export a ZIP in one command
+
+Use the checkout that has the saved acceptance input files.
+Pass a fresh ZIP destination.
+
+```bash
+uv run --locked --no-sync --group service --extra cpu python \
+  -m sleep_classifier.service_acceptance_report \
+  --config configs/service-acceptance-report-recovery.yaml \
+  --run --handoff-zip artifacts/acceptance-handoff/run-02.zip
+```
+
+The command verifies the saved evidence and seals the JSON and HTML in a private stage.
+It publishes one ZIP and prints the manifest digest for the recipient.
+The ZIP bytes match the two-step workflow below for identical inputs.
+
+## Export a directory
 
 Use the checkout that has the saved acceptance input files.
 Pass a fresh output directory to publish the three files together.

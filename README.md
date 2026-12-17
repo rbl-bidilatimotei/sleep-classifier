@@ -616,3 +616,5 @@ A clean checkout can verify the package with standard Python.
 
 [Single-file acceptance handoff](docs/offline-acceptance-handoff.md#pack-a-single-file) packages the verified report as a reproducible ZIP.
 The same offline verifier checks the ZIP directly.
+
+[Direct ZIP export](docs/offline-acceptance-handoff.md#export-a-zip-in-one-command) verifies and packages the saved acceptance evidence in one command.
