@@ -76,7 +76,7 @@ After event submission begins, failures preserve validated partial records and a
 The server might have accepted an event whose response was lost. The client never retries or cancels automatically.
 Do not rerun blindly. Stop your test server or wait for its idle expiry, then choose a fresh evidence directory.
 Ownership tokens remain in memory. Saved evidence excludes envelopes and request headers.
-The API cannot recover a lost successful reply. Durable retry recovery remains a separate milestone.
+This client does not negotiate reply recovery. Use the [opt-in recovering client](bounded-client-recovery.md) for that check.
 
 ## Automated checks
 
