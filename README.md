@@ -7,6 +7,7 @@ heart rate, and historical steps, using small PyTorch models in a later mileston
 
 Open the [reviewer demo guide](docs/demo/README.md) to explore the frozen development
 results and the verified CPU service recovery audit offline.
+Use the [deployment and API readiness review](docs/deployment-readiness.md) for the operator decision and release gates.
 
 ## Status
 

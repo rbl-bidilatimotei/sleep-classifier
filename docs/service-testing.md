@@ -176,7 +176,8 @@ PY
 This client uses uv for its Python environment only. curl could send the same requests.
 Do not run the manual start request before this replay; it would occupy the single active session.
 Finish releases the session. Cancellation requires the current owner token and expected next sequence.
-Do not retry an event automatically after losing a successful response; this version has no response replay cache.
+This example does not negotiate response recovery. Stop if it loses a successful reply.
+Use the [opt-in recovering client](bounded-client-recovery.md) to test bounded recovery.
 Synthetic class predictions have no accuracy interpretation because the example contains no stage targets.
 
 ## 7. Optional: check the Docker wrapper

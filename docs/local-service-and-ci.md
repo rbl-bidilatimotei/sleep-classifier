@@ -123,7 +123,7 @@ A lost start response can require idle expiry because the client did not receive
 The [optional server receipt](server-receipts.md) implements negotiated recovery under the [response-loss contract](response-loss-recovery.md).
 It requires explicit `X-Response-Recovery: owned-v1` negotiation. Existing clients and service configurations stay unchanged.
 Existing CLI clients still do not retry. The separate [bounded recovering client](bounded-client-recovery.md) is explicitly opt-in.
-Synthetic checks cover its recovery path; a matching-runtime frozen-bundle operator audit remains separate.
+Synthetic checks cover its recovery path. The [frozen CPU operator audit](experiments/cpu-recovery-operator-2026-12-16/README.md) records the matching-runtime result.
 
 Idle expiry occurs on the next event, cancellation, or readiness check. No background cleanup timer runs.
 Successful events refresh activity after processing. Invalid requests do not extend ownership.
