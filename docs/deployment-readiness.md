@@ -45,6 +45,8 @@ See the [response-loss contract](response-loss-recovery.md) for restart and inva
 
 ## Operator acceptance and rollback
 
+Use the [final CPU handoff](final-cpu-handoff.md) to run the smoke test and rehearse rollback.
+
 1. Select the audited CPU runtime, bundle, and service config from the release evidence.
 2. Verify the wheel and bundle pairing with the [recovery package procedure](frozen-cpu-recovery-audit.md#prepare-a-matching-pair).
 3. Start one worker on loopback with the [read-only Docker mounts](frozen-cpu-recovery-audit.md#start-the-matching-docker-service).
