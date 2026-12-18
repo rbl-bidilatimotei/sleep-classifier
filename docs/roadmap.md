@@ -399,3 +399,8 @@ The same offline verifier checks the ZIP directly.
 [Development participant sensitivity](experiments/development-participant-sensitivity/README.md) measures how the fixed recipe’s saved scores change when each participant is omitted.
 
 [Deep and REM development errors](experiments/development-deep-rem-errors/README.md) compare pooled and equal-participant confusion on the fixed recipe.
+
+The [offline reviewer demo](demo/README.md) brings together the saved development results and CPU recovery audit.
+
+The [deployment and API readiness review](deployment-readiness.md) closes the controlled CPU evaluation handoff.
+A wider deployment requires an agreed target, client, and operational acceptance criteria.
