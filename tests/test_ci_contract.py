@@ -195,6 +195,7 @@ def test_workflow_uses_one_bounded_cpu_job_and_explicit_synthetic_tests() -> Non
         "tests/test_http_recovery_evidence.py", "tests/test_acceptance_handoff.py",
         "tests/test_acceptance_handoff_archive.py", "tests/test_acceptance_zip_export.py",
         "tests/test_development_sensitivity.py",
+        "tests/test_results_demo.py",
         "tests/test_http_response_loss.py",
         "tests/test_server_receipts.py", "tests/test_http_receipts.py",
         "tests/test_http_receipts_inference.py",

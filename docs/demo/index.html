@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sleep classifier | Evaluation demo</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172539;
+      --muted: #465769;
+      --accent: #006659;
+      --line: #cbd9db;
+      --paper: #fff;
+      --wash: #eef4f3;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--wash); color: var(--ink);
+      font: 1rem/1.6 system-ui, sans-serif; }
+    main, .intro { max-width: 76rem; margin: auto; padding: 2rem clamp(1rem, 5vw, 4rem); }
+    header { background: #102c37; color: white; }
+    header p { max-width: 44rem; color: #d7e9e9; margin-bottom: 0; }
+    h1 { font-size: clamp(2.4rem, 7vw, 4.5rem); letter-spacing: -.055em;
+      line-height: 1.08; margin: 0; }
+    h2 { font-size: clamp(1.45rem, 3vw, 2rem); margin: 0 0 .4rem; letter-spacing: -.03em; }
+    h3 { margin: 0 0 .65rem; }
+    section + section { margin-top: 2.5rem; }
+    p { margin: .4rem 0 1rem; }
+    a { color: var(--accent); text-underline-offset: .18em; }
+    a:focus-visible, input:focus-visible, summary:focus-visible {
+      outline: 3px solid #006659; outline-offset: 3px;
+    }
+    .stats, .stage-grid { display: grid; gap: .9rem; }
+    .stats { grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); margin: 0; }
+    .stat, .stage, .evidence { padding: 1rem; border: 1px solid var(--line);
+      border-radius: .75rem; background: var(--paper); }
+    .stat dt { color: var(--muted); font-size: .9rem; }
+    .stat dd { margin: 0; font-size: clamp(1.4rem, 4vw, 2rem); font-weight: 700;
+      font-variant-numeric: tabular-nums; }
+    .note { color: var(--muted); font-size: .93rem; }
+    fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+    legend { margin-bottom: .4rem; font-weight: 650; }
+    input { accent-color: var(--accent); margin: .4rem .25rem .4rem 0; }
+    label { cursor: pointer; margin-right: 1rem; display: inline-block; }
+    .view { display: none; margin-top: .75rem; }
+    #pooled:checked ~ .pooled, #equal:checked ~ .equal { display: block; }
+    .stage-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+    .distribution { list-style: none; padding: 0; margin: 0; }
+    .distribution li { display: grid; grid-template-columns: 3.2rem minmax(3rem, 1fr) 4.4rem;
+      align-items: center; gap: .6rem; padding: .3rem 0; }
+    .distribution strong { text-align: right; font-variant-numeric: tabular-nums; }
+    meter { width: 100%; height: .9rem; }
+    meter::-webkit-meter-bar { background: #e3eded; border: 0; }
+    meter::-webkit-meter-optimum-value { background: var(--accent); }
+    meter::-moz-meter-bar { background: var(--accent); }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; text-align: left; }
+    th, td { padding: .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    summary { cursor: pointer; font-weight: 650; }
+  </style>
+</head>
+<body>
+  <header><div class="intro">
+    <h1>Sleep classifier</h1>
+    <p>Four-stage classification of completed 30-second epochs from wrist motion and heart rate.
+       Explore the frozen development results and the CPU service recovery audit.</p>
+  </div></header>
+  <main>
+    <section aria-labelledby="results">
+      <h2 id="results">Development results</h2>
+      <dl class="stats">
+        <div class="stat"><dt>Pooled accuracy</dt><dd>66.30%</dd></div>
+        <div class="stat"><dt>Pooled macro-F1</dt><dd>59.04%</dd></div>
+        <div class="stat"><dt>Held-out development participants</dt><dd>26</dd></div>
+        <div class="stat"><dt>Saved prediction epochs</dt><dd>22,708</dd></div>
+      </dl>
+      <p class="note">Five participant-grouped folds of the fixed-lag motion recipe.
+        These are development results. The final test is reserved.</p>
+      <details>
+        <summary>How scores change when one participant is omitted</summary>
+        <p>Accuracy ranges from 65.87% to 66.96% and macro-F1 ranges from 58.55% to 59.81%.
+          The endpoints describe the observed development cohort.</p>
+        <p><a href="../experiments/development-participant-sensitivity/README.md">Participant sensitivity evidence</a></p>
+      </details>
+    </section>
+    <section aria-labelledby="errors">
+      <h2 id="errors">Where Deep and REM predictions go</h2>
+      <p>Light was the most frequent wrong prediction for both stages.</p>
+      <fieldset>
+        <legend>Weighting</legend>
+        <input type="radio" name="weighting" id="pooled" checked>
+        <label for="pooled">By epoch</label>
+        <input type="radio" name="weighting" id="equal">
+        <label for="equal">By participant</label>
+        <div class="view pooled">
+          <p class="note">Each target epoch contributes equally.</p>
+          <div class="stage-grid"><article class="stage"><h3>True Deep</h3><p class="note">3,119 targets from 25 participants</p><ul class="distribution"><li><span>Wake</span><meter min="0" max="1" value="0.00480923" aria-label="True Deep predicted as Wake"></meter><strong>0.48%</strong></li><li><span>Light</span><meter min="0" max="1" value="0.45495351" aria-label="True Deep predicted as Light"></meter><strong>45.50%</strong></li><li><span>Deep</span><meter min="0" max="1" value="0.48957999" aria-label="True Deep predicted as Deep"></meter><strong>48.96%</strong></li><li><span>REM</span><meter min="0" max="1" value="0.05065726" aria-label="True Deep predicted as REM"></meter><strong>5.07%</strong></li></ul></article><article class="stage"><h3>True REM</h3><p class="note">4,860 targets from 25 participants</p><ul class="distribution"><li><span>Wake</span><meter min="0" max="1" value="0.01687243" aria-label="True REM predicted as Wake"></meter><strong>1.69%</strong></li><li><span>Light</span><meter min="0" max="1" value="0.43744856" aria-label="True REM predicted as Light"></meter><strong>43.74%</strong></li><li><span>Deep</span><meter min="0" max="1" value="0.01481481" aria-label="True REM predicted as Deep"></meter><strong>1.48%</strong></li><li><span>REM</span><meter min="0" max="1" value="0.53086420" aria-label="True REM predicted as REM"></meter><strong>53.09%</strong></li></ul></article></div>
+        </div>
+        <div class="view equal">
+          <p class="note">Each participant with targets for that stage contributes equally.</p>
+          <div class="stage-grid"><article class="stage"><h3>True Deep</h3><p class="note">3,119 targets from 25 participants</p><ul class="distribution"><li><span>Wake</span><meter min="0" max="1" value="0.00755908" aria-label="True Deep predicted as Wake"></meter><strong>0.76%</strong></li><li><span>Light</span><meter min="0" max="1" value="0.50217610" aria-label="True Deep predicted as Light"></meter><strong>50.22%</strong></li><li><span>Deep</span><meter min="0" max="1" value="0.42169455" aria-label="True Deep predicted as Deep"></meter><strong>42.17%</strong></li><li><span>REM</span><meter min="0" max="1" value="0.06857027" aria-label="True Deep predicted as REM"></meter><strong>6.86%</strong></li></ul></article><article class="stage"><h3>True REM</h3><p class="note">4,860 targets from 25 participants</p><ul class="distribution"><li><span>Wake</span><meter min="0" max="1" value="0.01538264" aria-label="True REM predicted as Wake"></meter><strong>1.54%</strong></li><li><span>Light</span><meter min="0" max="1" value="0.42816203" aria-label="True REM predicted as Light"></meter><strong>42.82%</strong></li><li><span>Deep</span><meter min="0" max="1" value="0.02114078" aria-label="True REM predicted as Deep"></meter><strong>2.11%</strong></li><li><span>REM</span><meter min="0" max="1" value="0.53531454" aria-label="True REM predicted as REM"></meter><strong>53.53%</strong></li></ul></article></div>
+        </div>
+      </fieldset>
+      <p><a href="../experiments/development-deep-rem-errors/README.md">Deep and REM error evidence</a></p>
+    </section>
+    <section aria-labelledby="service">
+      <h2 id="service">CPU service recovery</h2>
+      <div class="evidence">
+        <p>The audit dropped the reply to one accepted motion watermark. The client retrieved the exact saved reply
+          with one retry. Both cases produced the same ordered records.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Case</th><th scope="col">Accepted events</th>
+              <th scope="col">Requests</th><th scope="col">Retries</th><th scope="col">Duplicates</th>
+            </tr></thead>
+            <tbody><tr><th scope="row">Healthy control</th><td>76</td><td>76</td><td>0</td><td>0</td></tr><tr><th scope="row">Accepted reply lost</th><td>76</td><td>77</td><td>1</td><td>0</td></tr></tbody>
+          </table>
+        </div>
+        <p><a href="../experiments/cpu-recovery-operator-2026-12-16/README.md">CPU audit evidence</a>
+          · <a href="../experiments/offline-acceptance-release/README.md">Verified acceptance handoff</a></p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

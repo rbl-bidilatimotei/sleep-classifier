@@ -3,6 +3,11 @@
 A learning project for causal sleep-stage classification from wrist motion,
 heart rate, and historical steps, using small PyTorch models in a later milestone.
 
+## Reviewer demo
+
+Open the [reviewer demo guide](docs/demo/README.md) to explore the frozen development
+results and the verified CPU service recovery audit offline.
+
 ## Status
 
 The cohort audit, causal feature preparation, and first baseline comparison are complete.
