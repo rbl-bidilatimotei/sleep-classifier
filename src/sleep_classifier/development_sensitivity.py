@@ -5,6 +5,7 @@ import io
 import json
 import math
 import re
+import statistics
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -109,13 +110,64 @@ def summarize(counts: dict[str, Counter[tuple[int, int]]]) -> dict[str, Any]:
     }
 
 
-def analyze(study: Path, reference: dict[str, Any], split: dict[str, Any]) -> dict[str, Any]:
+def _stage_errors(
+    counts: dict[str, Counter[tuple[int, int]]], target: int,
+) -> dict[str, Any]:
+    """Compare epoch-weighted and participant-weighted predictions for a true stage.
+
+    Args:
+        counts (dict[str, Counter[tuple[int, int]]]): Saved confusion counts by participant.
+        target (int): True stage code to condition on.
+    """
+    rows = [tuple(matrix[target, prediction] for prediction in range(len(_STAGES)))
+            for matrix in counts.values()]
+    supported = [row for row in rows if sum(row) > 0]
+    if not supported:
+        raise ValueError(f"No development targets for {_STAGES[target]}")
+    totals = [sum(column) for column in zip(*supported, strict=True)]
+    support = sum(totals)
+    errors = support - totals[target]
+    return {
+        "target_epochs": support,
+        "participants_with_targets": len(supported),
+        "participants_without_targets": len(counts) - len(supported),
+        "prediction_counts": dict(zip(_STAGES, totals, strict=True)),
+        "pooled_prediction_share": {
+            name: totals[index] / support for index, name in enumerate(_STAGES)
+        },
+        "equal_participant_prediction_share": {
+            name: statistics.mean(row[index] / sum(row) for row in supported)
+            for index, name in enumerate(_STAGES)
+        },
+        "incorrect_epochs": errors,
+        "light_share_of_incorrect_epochs": totals[1] / errors if errors else None,
+    }
+
+
+def summarize_stage_errors(counts: dict[str, Counter[tuple[int, int]]]) -> dict[str, Any]:
+    """Summarize where saved Deep and REM targets were classified.
+
+    Args:
+        counts (dict[str, Counter[tuple[int, int]]]): One confusion counter per participant.
+    """
+    return {
+        "participants": len(counts),
+        "epochs": sum(matrix.total() for matrix in counts.values()),
+        "stage_errors": {name: _stage_errors(counts, _STAGES.index(name))
+                         for name in ("deep", "REM")},
+    }
+
+
+def analyze(
+    study: Path, reference: dict[str, Any], split: dict[str, Any], *, stage_errors: bool = False,
+) -> dict[str, Any]:
     """Verify the archived fold pins and analyze only held-out development predictions.
 
     Args:
         study (Path): Original fixed-recipe grouped development output directory.
         reference (dict[str, Any]): Tracked chronological audit with verified prediction hashes.
         split (dict[str, Any]): Tracked participant assignments for the baseline split.
+        stage_errors (bool): Summarize Deep and REM instead of participant omission.
     """
     if (reference["status"] != "passed" or reference["training_performed"] is not False
             or reference["test_observations_read"] is not False):
@@ -152,7 +204,7 @@ def analyze(study: Path, reference: dict[str, Any], split: dict[str, Any]) -> di
         "scope": "saved_grouped_development_predictions",
         "manifest_sha256": pins["reference_manifest_sha256"],
         "prediction_sha256_by_fold": hashes,
-        **summarize(counts),
+        **(summarize_stage_errors(counts) if stage_errors else summarize(counts)),
     }
 
 
@@ -160,12 +212,13 @@ def main() -> None:
     """Print participant omission sensitivity for the fixed development recipe."""
     parser = argparse.ArgumentParser(description="Check saved development prediction sensitivity")
     parser.add_argument("--study", type=Path, required=True)
+    parser.add_argument("--stage-errors", action="store_true")
     args = parser.parse_args()
     archive = _ROOT / "docs/experiments/chronological-inference-2026-11-23/summary.json"
     reference = json.loads(archive.read_bytes())
     split = json.loads((_ROOT / "configs/splits/baseline.json").read_bytes())
     try:
-        report = analyze(args.study.absolute(), reference, split)
+        report = analyze(args.study.absolute(), reference, split, stage_errors=args.stage_errors)
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.exit(1, f"Development sensitivity analysis failed: {error}\n")
     print(json.dumps(report, indent=2, allow_nan=False))
