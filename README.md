@@ -620,3 +620,5 @@ The same offline verifier checks the ZIP directly.
 [Direct ZIP export](docs/offline-acceptance-handoff.md#export-a-zip-in-one-command) verifies and packages the saved acceptance evidence in one command.
 
 [CPU acceptance release record](docs/experiments/offline-acceptance-release/README.md) pins the reviewed ZIP and lists the producer and reviewer checks.
+
+[Development participant sensitivity](docs/experiments/development-participant-sensitivity/README.md) measures how the fixed recipe’s saved scores change when each participant is omitted.
