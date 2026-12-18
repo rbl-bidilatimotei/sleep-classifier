@@ -1,11 +1,12 @@
 import hashlib
 import json
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from sleep_classifier.development_sensitivity import analyze
+from sleep_classifier.development_sensitivity import analyze, summarize_stage_errors
 
 
 @pytest.fixture
@@ -84,3 +85,33 @@ def test_analysis_rejects_source_or_split_mismatch(
                "reserved_roster": "reserved participant split"}[change]
     with pytest.raises(ValueError, match=message):
         analyze(*study)
+
+
+def test_stage_error_weights_and_missing_target_participants() -> None:
+    """Give stage-supported participants equal weight regardless of their target epoch counts."""
+    counts = {
+        "long": Counter({(2, 2): 9, (2, 1): 1, (3, 3): 5}),
+        "short": Counter({(2, 1): 1, (3, 2): 1}),
+        "no_deep_or_rem": Counter({(1, 1): 20}),
+    }
+    result = summarize_stage_errors(counts)["stage_errors"]
+    deep = result["deep"]
+    assert deep["participants_with_targets"] == 2 and deep["participants_without_targets"] == 1
+    assert deep["prediction_counts"]["light"] == 2
+    assert deep["pooled_prediction_share"]["deep"] == pytest.approx(9 / 11)
+    assert deep["equal_participant_prediction_share"]["deep"] == pytest.approx(0.45)
+    assert deep["light_share_of_incorrect_epochs"] == 1.0
+    assert result["REM"]["light_share_of_incorrect_epochs"] == 0.0
+
+
+def test_stage_error_report_retains_the_pinned_prediction_sources(
+    study: tuple[Path, dict[str, Any], dict[str, Any]],
+) -> None:
+    """Use the same verified fold inputs for either summary.
+
+    Args:
+        study (tuple[Path, dict[str, Any], dict[str, Any]]): Pinned synthetic study inputs.
+    """
+    report = analyze(*study, stage_errors=True)
+    assert report["prediction_sha256_by_fold"] == analyze(*study)["prediction_sha256_by_fold"]
+    assert report["stage_errors"]["REM"]["target_epochs"] == 2

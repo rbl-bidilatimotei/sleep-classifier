@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0.0",
+  "scope": "saved_grouped_development_predictions",
+  "manifest_sha256": "be1a6655783534f15cd4043a1094671147f7674e128205cbecb8a1438f60d6cc",
+  "prediction_sha256_by_fold": {
+    "fold-01": "a11244dce559e174d43adf7a64889f8e2d6690fbcc0383132a6c29b8540cab7e",
+    "fold-02": "450ad033af22620dcfd69509ae6ceca660c71830baa413cea3659f1d9ded2f63",
+    "fold-03": "6edccf446ceee200d4cd074dc5e2cfc8ced048efc65971d0478b42dcab066719",
+    "fold-04": "7d443c9bd4f80ccd491b4ec9366027b517bdfcf5dd7abead089f737b8dec2aaf",
+    "fold-05": "63a20b53b201d825053bd90b4535d0832526b5847411e1f288aa6b881c47a671"
+  },
+  "participants": 26,
+  "epochs": 22708,
+  "stage_errors": {
+    "deep": {
+      "target_epochs": 3119,
+      "participants_with_targets": 25,
+      "participants_without_targets": 1,
+      "prediction_counts": {
+        "wake": 15,
+        "light": 1419,
+        "deep": 1527,
+        "REM": 158
+      },
+      "pooled_prediction_share": {
+        "wake": 0.0048092337287592175,
+        "light": 0.454953510740622,
+        "deep": 0.4895799935876884,
+        "REM": 0.05065726194293042
+      },
+      "equal_participant_prediction_share": {
+        "wake": 0.007559080815037979,
+        "light": 0.5021761039183075,
+        "deep": 0.4216945499377275,
+        "REM": 0.06857026532892702
+      },
+      "incorrect_epochs": 1592,
+      "light_share_of_incorrect_epochs": 0.8913316582914573
+    },
+    "REM": {
+      "target_epochs": 4860,
+      "participants_with_targets": 25,
+      "participants_without_targets": 1,
+      "prediction_counts": {
+        "wake": 82,
+        "light": 2126,
+        "deep": 72,
+        "REM": 2580
+      },
+      "pooled_prediction_share": {
+        "wake": 0.016872427983539096,
+        "light": 0.4374485596707819,
+        "deep": 0.014814814814814815,
+        "REM": 0.5308641975308642
+      },
+      "equal_participant_prediction_share": {
+        "wake": 0.015382638290198163,
+        "light": 0.42816203403071196,
+        "deep": 0.021140783438640703,
+        "REM": 0.5353145442404492
+      },
+      "incorrect_epochs": 2280,
+      "light_share_of_incorrect_epochs": 0.9324561403508772
+    }
+  }
+}
